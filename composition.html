@@ -50,30 +50,59 @@
     </header>
 
 
-    <main class="flex gap-5 p-5 h-[calc(100vh-64px)]">
+    <main class="flex flex-col gap-5 p-5 lg:flex-row lg:min-h-[calc(100vh-81px)]">
 
 
-        <aside class="w-[28%] bg-slate-800 border border-slate-700 rounded-2xl p-4">
-
+        <aside class="w-full rounded-2xl border border-slate-700 bg-slate-800 p-4 lg:w-[30%]">
+            <div class="flex items-center justify-between gap-2">
+                <h1 class="text-2xl font-bold">Composition</h1>
+                <span id="squad-count" class="text-sm text-slate-400"></span>
+            </div>
+            <p id="composition-hint" class="mt-2 text-sm text-slate-400">Sélectionnez un joueur puis un poste sur le
+                terrain.</p>
+            <div id="available-players"
+                class="mt-4 flex max-h-[55vh] flex-col gap-2 overflow-y-auto pr-1 lg:max-h-[calc(100vh-280px)]"></div>
         </aside>
 
 
-        <div class="flex-1 bg-slate-800 border border-slate-700 rounded-2xl p-5">
+        <div class="flex-1 rounded-2xl border border-slate-700 bg-slate-800 p-5">
 
             <div class="field-grid">
 
 
-                <div class="field gb flex items-center justify-center text-xl font-bold tracking-widest">GB</div>
-                <div class="field dc-1 flex items-center justify-center text-xl font-bold tracking-widest">DC</div>
-                <div class="field dc-2 flex items-center justify-center text-xl font-bold tracking-widest">DC</div>
-                <div class="field dg flex items-center justify-center text-xl font-bold tracking-widest">DG</div>
-                <div class="field dd flex items-center justify-center text-xl font-bold tracking-widest">DD</div>
-                <div class="field mc-1 flex items-center justify-center text-xl font-bold tracking-widest">MC</div>
-                <div class="field mc-2 flex items-center justify-center text-xl font-bold tracking-widest">MC</div>
-                <div class="field mg flex items-center justify-center text-xl font-bold tracking-widest">MG</div>
-                <div class="field md flex items-center justify-center text-xl font-bold tracking-widest">MD</div>
-                <div class="field bu-1 flex items-center justify-center text-xl font-bold tracking-widest">BU</div>
-                <div class="field bu-2 flex items-center justify-center text-xl font-bold tracking-widest">BU</div>
+                <button type="button"
+                    class="field gb flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="gb" data-label="GB" aria-label="Poste GB">GB</button>
+                <button type="button"
+                    class="field dc-1 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="dc-1" data-label="DC" aria-label="Poste DC">DC</button>
+                <button type="button"
+                    class="field dc-2 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="dc-2" data-label="DC" aria-label="Poste DC">DC</button>
+                <button type="button"
+                    class="field dg flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="dg" data-label="DG" aria-label="Poste DG">DG</button>
+                <button type="button"
+                    class="field dd flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="dd" data-label="DD" aria-label="Poste DD">DD</button>
+                <button type="button"
+                    class="field mc-1 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="mc-1" data-label="MC" aria-label="Poste MC">MC</button>
+                <button type="button"
+                    class="field mc-2 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="mc-2" data-label="MC" aria-label="Poste MC">MC</button>
+                <button type="button"
+                    class="field mg flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="mg" data-label="MG" aria-label="Poste MG">MG</button>
+                <button type="button"
+                    class="field md flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="md" data-label="MD" aria-label="Poste MD">MD</button>
+                <button type="button"
+                    class="field bu-1 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="bu-1" data-label="BU" aria-label="Poste BU">BU</button>
+                <button type="button"
+                    class="field bu-2 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
+                    data-slot="bu-2" data-label="BU" aria-label="Poste BU">BU</button>
 
 
 
