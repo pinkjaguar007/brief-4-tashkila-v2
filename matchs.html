@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>tachkila</title>
+    <meta name="description" content="Suivez les matchs d'Atlas FC sur Tachkila.">
+    <title>Tachkila | Matchs</title>
     <link rel="stylesheet" href="style.css" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <script src="matches.js" defer></script>
+    <script type="module" src="js/matches.js"></script>
 
 </head>
 
@@ -15,52 +16,37 @@
 <body class="bg-slate-900 text-white">
 
 
-    <header class=" bg-slate-900 font-bold border-b-1 border-slate-700 ">
-        <div class="flex h-20 items-center justify-between ml-5 mr-5">
-            <div class=" flex  items-center justify-between gap-2">
-                <img src="img/logo.png.png" width="40PX" height="40PX" alt="">
+    <header class="border-b border-slate-700 bg-slate-900 font-bold">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
+            <a href="index.html" class="flex items-center gap-2 text-white" aria-label="Tachkila, accueil">
+                <img src="img/logo.png.png" width="40" height="40" alt="">
+                <span class="text-3xl">TACHKILA</span>
+            </a>
 
-                <H1 class="text-[30px]" text-wh>TACHKILA</H1>
-            </div>
-
-            <nav
-                class="flex justify-center justify-between items-center border-1 p-2  px-6 rounded-2xl bg-slate-800 border-slate-700   ">
-
-                <ul class="flex justify-center justify-between items-center gap-8 ">
-
-                    <li><a href="players.html"
-                            class="block px-4 py-2 rounded-xl text-slate-300 hover:text-white">Players</a></li>
-                    <li><a href="composition.html"
-                            class="block px-4 py-2 rounded-xl text-slate-300 hover:text-white">Composition</a></li>
-                    <li><a href="matches.html" class="block px-4 py-2 rounded-xl bg-green-500 text-white ">Matches</a>
+            <nav aria-label="Navigation principale" class="rounded-2xl border border-slate-700 bg-slate-800 p-2">
+                <ul class="flex items-center gap-1 sm:gap-2">
+                    <li><a href="index.html"
+                            class="block rounded-xl px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white">Effectif</a>
                     </li>
-
+                    <li><a href="composition.html"
+                            class="block rounded-xl px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white">Composition</a>
+                    </li>
+                    <li><a href="matchs.html" aria-current="page"
+                            class="block rounded-xl bg-green-500 px-4 py-2 text-white">Matchs</a></li>
                 </ul>
-
             </nav>
 
-
-
-            <div>
-                <nav class=" ">
-                    <ul class="md:flex md:items-center md:gap-3 justify-center">
-                        <DIV class="border border-amber-500 rounded-[10vw] w-3 h-3 bg-amber-500 font-bold"></div>
-                        <li class="text-amber-500"> GB</li>
-                        <DIV class="border border-blue-500 rounded-[10vw] w-3 h-3 bg-blue-500 font-bold"></div>
-                        <li class="text-blue-500"> DEF</li>
-                        <DIV class="border border-green-500 rounded-[10vw] w-3 h-3 bg-green-500 font-bold"></div>
-                        <li class="text-green-500"> MIL</li>
-                        <DIV class="border border-red-500 rounded-[10vw] w-3 h-3 bg-red-500 font-bold"></div>
-                        <li class="text-red-500"> ATT</li>
-                    </ul>
-                </nav>
-
-
-
-            </div>
-
+            <ul class="hidden items-center gap-3 text-sm lg:flex" aria-label="Légende des postes">
+                <li class="flex items-center gap-1 text-amber-400"><span
+                        class="size-3 rounded-full bg-amber-400"></span> GB</li>
+                <li class="flex items-center gap-1 text-blue-400"><span
+                        class="size-3 rounded-full bg-blue-400"></span> DEF</li>
+                <li class="flex items-center gap-1 text-green-400"><span
+                        class="size-3 rounded-full bg-green-400"></span> MIL</li>
+                <li class="flex items-center gap-1 text-red-400"><span class="size-3 rounded-full bg-red-400"></span> ATT
+                </li>
+            </ul>
         </div>
-
     </header>
 
 
@@ -71,15 +57,15 @@
             class=" flex  w-full border-r border-slate-900 bg-slate-900 justify-between justify-between items-center h-25">
 
             <div class=" flex justify-center justify-between gap-2 text-white font-bold text-4xl flex-col ">
-                <h2>Matches </h2>
-                <p class="text-sm text-slate-500 font-  ">Manage players of Atlas FC club </p>
+                <h1>Matchs</h1>
+                <p class="text-sm text-slate-400">Suivez les matchs d'Atlas FC</p>
 
             </div>
 
 
             <button id="openmodalmatche"
                 class="w- rounded-2xl bg-green-500 py-2 px-4   text-xl font-bold  justify-center flex items-center">
-                + Add a matche
+                + Ajouter un match
             </button>
 
         </div>
