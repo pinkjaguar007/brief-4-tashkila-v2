@@ -165,7 +165,7 @@ const createMatchCard = (match) => {
     scoreButton.type = 'button'
     scoreButton.dataset.action = 'score'
     scoreButton.dataset.id = match.id
-    scoreButton.className = 'rounded-lg bg-green-500 px-3 py-1.5 text-sm font-bold text-white hover:bg-green-600'
+    scoreButton.className = 'rounded-lg bg-green-700 px-3 py-1.5 text-sm font-bold text-white hover:bg-green-800'
     scoreButton.textContent = scored ? 'Modifier le score' : 'Saisir le score'
     scoreButton.setAttribute('aria-label', `${scoreButton.textContent} pour ${match.opponent}`)
     actions.appendChild(scoreButton)
@@ -175,7 +175,7 @@ const createMatchCard = (match) => {
   editButton.type = 'button'
   editButton.dataset.action = 'edit'
   editButton.dataset.id = match.id
-  editButton.className = 'rounded-lg bg-blue-500 px-3 py-1.5 text-sm font-bold text-white hover:bg-blue-600'
+  editButton.className = 'rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-blue-700'
   editButton.textContent = 'Modifier'
   editButton.setAttribute('aria-label', `Modifier le match contre ${match.opponent}`)
 
@@ -183,7 +183,7 @@ const createMatchCard = (match) => {
   deleteButton.type = 'button'
   deleteButton.dataset.action = 'delete'
   deleteButton.dataset.id = match.id
-  deleteButton.className = 'rounded-lg bg-red-500 px-3 py-1.5 text-sm font-bold text-white hover:bg-red-600'
+  deleteButton.className = 'rounded-lg bg-red-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-red-700'
   deleteButton.textContent = 'Supprimer'
   deleteButton.setAttribute('aria-label', `Supprimer le match contre ${match.opponent}`)
 
@@ -196,7 +196,7 @@ const createMatchCard = (match) => {
 const updateTabs = () => {
   tabs.querySelectorAll('button[data-tab]').forEach((button) => {
     const isActive = button.dataset.tab === activeTab
-    button.classList.toggle('bg-green-500', isActive)
+    button.classList.toggle('bg-green-700', isActive)
     button.classList.toggle('text-white', isActive)
     button.classList.toggle('bg-slate-900', !isActive)
     button.classList.toggle('text-slate-300', !isActive)

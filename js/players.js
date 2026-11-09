@@ -76,7 +76,7 @@ const createPlayerCard = (player) => {
 
   if (player.captain) {
     const badge = document.createElement('span')
-    badge.className = 'absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-purple-500 text-sm font-bold text-white'
+    badge.className = 'absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-purple-600 text-sm font-bold text-white'
     badge.textContent = 'C'
     badge.title = 'Capitaine'
     card.appendChild(badge)
@@ -117,14 +117,14 @@ const createPlayerCard = (player) => {
   const actions = document.createElement('div')
   actions.className = 'flex flex-wrap items-center gap-2'
 
-  const captainButton = createActionButton('Capitaine', 'captain', player, `rounded-lg border px-3 py-1 text-sm font-bold ${player.captain ? 'border-purple-500 bg-purple-500 text-white' : 'border-slate-600 text-slate-300 hover:bg-slate-700'}`)
+  const captainButton = createActionButton('Capitaine', 'captain', player, `rounded-lg border px-3 py-1 text-sm font-bold ${player.captain ? 'border-purple-600 bg-purple-600 text-white' : 'border-slate-600 text-slate-300 hover:bg-slate-700'}`)
   captainButton.setAttribute('aria-pressed', String(player.captain))
   captainButton.setAttribute('aria-label', `Désigner ${player.name} comme capitaine`)
 
-  const editButton = createActionButton('Modifier', 'edit', player, 'rounded-lg bg-blue-500 px-3 py-1 text-sm font-bold text-white hover:bg-blue-600')
+  const editButton = createActionButton('Modifier', 'edit', player, 'rounded-lg bg-blue-600 px-3 py-1 text-sm font-bold text-white hover:bg-blue-700')
   editButton.setAttribute('aria-label', `Modifier ${player.name}`)
 
-  const deleteButton = createActionButton('Supprimer', 'delete', player, 'rounded-lg bg-red-500 px-3 py-1 text-sm font-bold text-white hover:bg-red-600')
+  const deleteButton = createActionButton('Supprimer', 'delete', player, 'rounded-lg bg-red-600 px-3 py-1 text-sm font-bold text-white hover:bg-red-700')
   deleteButton.setAttribute('aria-label', `Supprimer ${player.name}`)
 
   actions.append(captainButton, editButton, deleteButton)
@@ -150,7 +150,7 @@ const renderPagination = (totalPages) => {
     if (disabled) {
       button.classList.add('cursor-not-allowed', 'border-slate-800', 'text-slate-600')
     } else if (page === currentPage) {
-      button.classList.add('border-green-500', 'bg-green-500', 'text-white')
+      button.classList.add('border-green-700', 'bg-green-700', 'text-white')
       button.setAttribute('aria-current', 'page')
     } else {
       button.classList.add('border-slate-700', 'text-slate-300', 'hover:bg-slate-700')
@@ -194,7 +194,7 @@ const renderPlayers = () => {
 const updateFilters = () => {
   filters.querySelectorAll('button[data-position]').forEach((button) => {
     const isActive = button.dataset.position === positionFilter
-    button.classList.toggle('bg-green-500', isActive)
+    button.classList.toggle('bg-green-700', isActive)
     button.classList.toggle('text-white', isActive)
     button.classList.toggle('bg-slate-900', !isActive)
     button.classList.toggle('text-slate-300', !isActive)
