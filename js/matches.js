@@ -34,6 +34,7 @@ const matchFields = {
 
 const scoreModal = document.querySelector('#score-modal')
 const scoreForm = document.querySelector('#score-form')
+const scoreModalTitle = document.querySelector('#score-modal-title')
 const scoreMatchLabel = document.querySelector('#score-match-label')
 const scoreCloseButtons = document.querySelectorAll('[data-close-score]')
 const teamScoreInput = document.querySelector('#team-score')
@@ -137,7 +138,7 @@ const createMatchCard = (match) => {
   const scoreArea = document.createElement('div')
   scoreArea.className = 'rounded-xl border border-slate-700 bg-slate-900 p-4'
 
-  if (scored) {
+  if (scored && played) {
     const result = RESULTS[getMatchResult(match)]
 
     const score = document.createElement('p')
@@ -271,6 +272,7 @@ const openScoreModal = (match) => {
   scoreForm.reset()
   showFieldErrors({}, scoreFields)
   scoringId = match.id
+  scoreModalTitle.textContent = hasScore(match) ? 'Modifier le score' : 'Saisir le score'
   scoreMatchLabel.textContent = `Atlas FC - ${match.opponent}`
 
   if (hasScore(match)) {
@@ -303,6 +305,8 @@ searchInput.addEventListener('input', () => {
   searchTerm = searchInput.value
   renderMatches()
 })
+
+searchInput.form.addEventListener('submit', (event) => event.preventDefault())
 
 grid.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-action]')
@@ -340,7 +344,13 @@ matchForm.addEventListener('submit', (event) => {
   }
 
   if (editingId) {
-    matches = matches.map((match) => (match.id === editingId ? { ...match, ...matchData } : match))
+    const matchIsUpcoming = new Date(`${matchData.date}T${matchData.time}`).getTime() > Date.now()
+
+    matches = matches.map((match) => {
+      if (match.id !== editingId) return match
+      if (matchIsUpcoming) return { ...match, ...matchData, teamScore: null, opponentScore: null }
+      return { ...match, ...matchData }
+    })
   } else {
     matches = [{ id: String(Date.now()), ...matchData, teamScore: null, opponentScore: null }, ...matches]
     activeTab = 'all'

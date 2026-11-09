@@ -129,17 +129,20 @@ const seedMatches = () => [
 ]
 
 const readList = (key, createSeed) => {
-  const saved = localStorage.getItem(key)
-  if (saved === null) {
+  const saveSeed = () => {
     const seed = createSeed()
     localStorage.setItem(key, JSON.stringify(seed))
     return seed
   }
+
+  const saved = localStorage.getItem(key)
+  if (saved === null) return saveSeed()
+
   try {
     const parsed = JSON.parse(saved)
-    return Array.isArray(parsed) ? parsed : createSeed()
+    return Array.isArray(parsed) ? parsed : saveSeed()
   } catch {
-    return createSeed()
+    return saveSeed()
   }
 }
 

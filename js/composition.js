@@ -76,7 +76,7 @@ const renderField = () => {
 
     if (player) {
       const name = document.createElement('span')
-      name.className = 'max-w-full truncate text-sm font-bold text-white'
+      name.className = 'w-full max-w-full truncate px-1 text-center text-sm font-bold tracking-normal text-white'
       name.textContent = player.name
       slot.appendChild(name)
       slot.setAttribute('aria-label', `Poste ${slot.dataset.label}, ${player.name}`)

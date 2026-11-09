@@ -145,6 +145,7 @@ const renderPagination = (totalPages) => {
     button.textContent = label
     button.className = 'rounded-lg border px-3 py-2 text-sm font-bold transition'
     button.disabled = disabled
+    button.setAttribute('aria-label', label === 'Précédent' ? 'Page précédente' : label === 'Suivant' ? 'Page suivante' : `Page ${page}`)
 
     if (disabled) {
       button.classList.add('cursor-not-allowed', 'border-slate-800', 'text-slate-600')
@@ -259,6 +260,8 @@ searchInput.addEventListener('input', () => {
   currentPage = 1
   renderPlayers()
 })
+
+searchInput.form.addEventListener('submit', (event) => event.preventDefault())
 
 pagination.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-page]')
