@@ -50,128 +50,182 @@
     </header>
 
 
-    <main class="flex  px-6 flex-col gap-2 ">
+    <main class="mx-auto max-w-7xl px-5 py-8">
 
 
-        <div
-            class=" flex  w-full border-r border-slate-900 bg-slate-900 justify-between justify-between items-center h-25">
+        <div class="flex flex-wrap items-end justify-between gap-4">
 
-            <div class=" flex justify-center justify-between gap-2 text-white font-bold text-4xl flex-col ">
-                <h1>Matchs</h1>
-                <p class="text-sm text-slate-400">Suivez les matchs d'Atlas FC</p>
-
+            <div>
+                <h1 class="text-4xl font-bold">Matchs</h1>
+                <p class="mt-1 text-sm text-slate-400">Suivez les matchs d'Atlas FC</p>
             </div>
 
 
-            <button id="openmodalmatche"
-                class="w- rounded-2xl bg-green-500 py-2 px-4   text-xl font-bold  justify-center flex items-center">
+            <button id="open-match-modal" type="button"
+                class="rounded-2xl bg-green-500 px-5 py-3 font-bold text-white hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-400">
                 + Ajouter un match
             </button>
 
         </div>
 
-        <div class=" grid grid-cols-5   gap-4 h-24  ">
 
+        <section class="mt-6 flex flex-col gap-4 rounded-2xl border border-slate-700 bg-slate-800 p-4 xl:flex-row xl:items-center xl:justify-between"
+            aria-label="Recherche et filtres">
 
-            <div class=" flex border-1 rounded-xl items-center justify-center bg-slate-800  border-slate-800"> 1</div>
-            <div class="flex border-1 rounded-xl items-center justify-center bg-slate-800  border-slate-800"> 2</div>
-            <div class="flex border-1 rounded-xl items-center justify-center bg-slate-800  border-slate-800">3 </div>
-            <div class="flex border-1 rounded-xl items-center justify-center bg-slate-800  border-slate-800 ">4 </div>
-            <div class="flex border-1 rounded-xl items-center justify-center bg-slate-800  border-slate-800 ">5 </div>
-
-        </div>
-
-
-
-        <div class=" flex justify-between border-1 rounded-xl border-slate-800 bg-slate-800 items-center p-3 gap-6 ">
-
-
-
-
-
-            <div
-                class="flex justify-center justify-between items-center border-1  rounded-2xl bg-slate-800 border-slate-700  p-2 px-6  ">
-
-                <ul class="flex justify-center justify-between items-center gap-8 w-full ">
-
-                    <li><a href="#">All</a></li>
-                    <li><a href="#">Upcoming </a></li>
-                    <li><a href="#">Played</a></li>
-
-                </ul>
-
+            <div id="match-tabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Filtrer les matchs">
+                <button type="button" role="tab" data-tab="all" aria-selected="true"
+                    class="rounded-xl bg-green-500 px-4 py-2 font-bold text-white">Tous</button>
+                <button type="button" role="tab" data-tab="upcoming" aria-selected="false"
+                    class="rounded-xl bg-slate-900 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">À venir</button>
+                <button type="button" role="tab" data-tab="played" aria-selected="false"
+                    class="rounded-xl bg-slate-900 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">Joués</button>
             </div>
 
+            <form role="search" class="w-full xl:max-w-md">
+                <label for="match-search" class="sr-only">Rechercher un adversaire</label>
+                <input id="match-search" type="search" placeholder="Rechercher un adversaire..."
+                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500">
+            </form>
 
-            <div class=" flex w-full">
-
-
-                <form action="search" class=" flex w-full">
-
-                    <input type="text" placeholder="search for an opponent "
-                        class="  bg-slate-900 rounded-lg border-2 w-full border-slate-800 p-4 ">
-
-                </form>
+        </section>
 
 
-            </div>
+        <p id="matches-summary" class="mt-6 text-sm text-slate-400" aria-live="polite"></p>
 
-
-        </div>
-
-
-
-
-
-
+        <section id="matches-grid" class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Liste des matchs"></section>
 
 
     </main>
 
-    <div id="matchemodal"
-        class=" flex items-center justify-center min-h-screen   fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4    ">
 
-        <form class=" w-full max-w-[560px] p-8 space-y-6 rounded-2xl bg-slate-700 border border-slate-700 ">
+    <div id="match-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4" role="dialog"
+        aria-modal="true" aria-labelledby="match-modal-title">
 
-            <div class="flex justify-between item-center   ">
+        <form id="match-form" data-modal-panel novalidate
+            class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-800 p-6">
 
-                <button id="closemodalm" type="button" class=" text-white  rounded-2xl flex bg-slate-900 p-2 ">
-                    close
+            <div class="flex items-center justify-between gap-4">
+                <h2 id="match-modal-title" class="text-xl font-bold">Ajouter un match</h2>
+
+                <button type="button" data-close-match aria-label="Fermer la modale"
+                    class="rounded-lg px-2 py-1 text-xl text-slate-400 hover:bg-slate-700 hover:text-white">
+                    ✕
                 </button>
-
             </div>
 
-            <div class="flex justify-end gap-2  ">
+            <div class="mt-6 space-y-5">
+                <div>
+                    <label class="mb-2 block font-bold" for="match-opponent">Adversaire</label>
+                    <input type="text" id="match-opponent" name="opponent" required
+                        aria-describedby="match-opponent-error"
+                        class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="match-opponent-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
+                </div>
 
-                <button type="button" id="anuller-button"
-                    class="bg-slate-400  text-white font-bold rounded-xl border-slate-400 px-6 py-2.5">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-2 block font-bold" for="match-date">Date</label>
+                        <input type="date" id="match-date" name="date" required aria-describedby="match-date-error"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <p id="match-date-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
+                    </div>
+
+                    <div>
+                        <label class="mb-2 block font-bold" for="match-time">Heure</label>
+                        <input type="time" id="match-time" name="time" required aria-describedby="match-time-error"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <p id="match-time-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="mb-2 block font-bold" for="match-venue">Lieu</label>
+                    <input type="text" id="match-venue" name="venue" required aria-describedby="match-venue-error"
+                        class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="match-venue-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
+                </div>
+
+                <fieldset id="match-location-fieldset" class="rounded-xl border border-slate-700 p-4">
+                    <legend class="px-1 font-bold">Lieu du match</legend>
+                    <div class="mt-3 flex flex-wrap gap-5">
+                        <label class="flex items-center gap-2">
+                            <input type="radio" name="location" value="home" checked class="size-4 accent-green-500">
+                            Domicile
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="radio" name="location" value="away" class="size-4 accent-green-500">
+                            Extérieur
+                        </label>
+                    </div>
+                    <p id="match-location-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
+                </fieldset>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" data-close-match
+                    class="rounded-xl border border-slate-600 px-6 py-2.5 font-bold text-white hover:bg-slate-700">
                     Annuler
                 </button>
 
-                <button id="ajouter"
-                    class="bg-green-500 text-white font-bold border-1 rounded-xl border-green-500  px-6 py-2.5">
-                    Ajouter
+                <button type="submit"
+                    class="rounded-xl bg-green-500 px-6 py-2.5 font-bold text-white hover:bg-green-600">
+                    Enregistrer
                 </button>
-
-
-
             </div>
 
         </form>
-
-
-
     </div>
 
 
+    <div id="score-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4" role="dialog"
+        aria-modal="true" aria-labelledby="score-modal-title">
 
+        <form id="score-form" data-modal-panel novalidate
+            class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-800 p-6">
 
+            <div class="flex items-center justify-between gap-4">
+                <h2 id="score-modal-title" class="text-xl font-bold">Saisir le score</h2>
 
+                <button type="button" data-close-score aria-label="Fermer la modale"
+                    class="rounded-lg px-2 py-1 text-xl text-slate-400 hover:bg-slate-700 hover:text-white">
+                    ✕
+                </button>
+            </div>
 
+            <p id="score-match-label" class="mt-2 text-sm text-slate-400"></p>
 
+            <div class="mt-6 grid grid-cols-2 gap-4">
+                <div>
+                    <label class="mb-2 block font-bold" for="team-score">Atlas FC</label>
+                    <input type="number" id="team-score" name="teamScore" min="0" max="99" inputmode="numeric"
+                        required aria-describedby="team-score-error"
+                        class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-center text-xl font-bold text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="team-score-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
+                </div>
 
+                <div>
+                    <label class="mb-2 block font-bold" for="opponent-score">Adversaire</label>
+                    <input type="number" id="opponent-score" name="opponentScore" min="0" max="99" inputmode="numeric"
+                        required aria-describedby="opponent-score-error"
+                        class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-center text-xl font-bold text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="opponent-score-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
+                </div>
+            </div>
 
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" data-close-score
+                    class="rounded-xl border border-slate-600 px-6 py-2.5 font-bold text-white hover:bg-slate-700">
+                    Annuler
+                </button>
 
+                <button type="submit"
+                    class="rounded-xl bg-green-500 px-6 py-2.5 font-bold text-white hover:bg-green-600">
+                    Enregistrer
+                </button>
+            </div>
+
+        </form>
+    </div>
 
 
 </body>
