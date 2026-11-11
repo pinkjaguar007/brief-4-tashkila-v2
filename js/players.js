@@ -1,327 +1,269 @@
 import { POSITIONS, STATUSES, getPlayers, savePlayers } from './data.js'
-import { validatePlayer } from './validation.js'
-import { openModal, closeModal, setupModal, showFieldErrors } from './ui.js'
+import { checkPlayer } from './validation.js'
+import { openModal, closeModal, showErrors } from './ui.js'
 
 const PAGE_SIZE = 8
 
 const grid = document.querySelector('#players-grid')
-const pagination = document.querySelector('#pagination')
 const summary = document.querySelector('#players-summary')
 const searchInput = document.querySelector('#player-search')
 const filters = document.querySelector('#position-filters')
+const prevButton = document.querySelector('#prev-page')
+const nextButton = document.querySelector('#next-page')
+const pageLabel = document.querySelector('#page-label')
+
 const modal = document.querySelector('#player-modal')
 const form = document.querySelector('#player-form')
 const modalTitle = document.querySelector('#player-modal-title')
 const openButton = document.querySelector('#open-player-modal')
-const closeButtons = document.querySelectorAll('[data-close-player]')
+const closeButton = document.querySelector('#close-player-modal')
+const cancelButton = document.querySelector('#cancel-player')
 const nameInput = document.querySelector('#player-name')
 const numberInput = document.querySelector('#player-number')
 const ageInput = document.querySelector('#player-age')
-const positionInput = document.querySelector('#player-position')
 const statusInput = document.querySelector('#player-status')
-
-const fields = {
-  name: { input: nameInput, error: document.querySelector('#player-name-error') },
-  number: { input: numberInput, error: document.querySelector('#player-number-error') },
-  age: { input: ageInput, error: document.querySelector('#player-age-error') },
-  position: { input: positionInput, error: document.querySelector('#player-position-error') },
-  status: { input: statusInput, error: document.querySelector('#player-status-error') }
-}
+const positionButtons = document.querySelectorAll('.position-button')
+const template = document.querySelector('#player-template')
 
 let players = getPlayers()
-let searchTerm = ''
+let search = ''
 let positionFilter = 'all'
-let currentPage = 1
+let page = 1
 let editingId = null
+let selectedPosition = ''
 
-const getFilteredPlayers = () => {
-  const term = searchTerm.trim().toLowerCase()
+function getFilteredPlayers() {
+    const term = search.trim().toLowerCase()
 
-  return players.filter((player) => {
-    const matchesName = player.name.toLowerCase().includes(term)
-    const matchesPosition = positionFilter === 'all' || player.position === positionFilter
-    return matchesName && matchesPosition
-  })
+    return players.filter(function (player) {
+        const sameName = player.name.toLowerCase().includes(term)
+        const samePosition = positionFilter === 'all' || player.position === positionFilter
+        return sameName && samePosition
+    })
 }
 
-const getPlayerValues = () => ({
-  name: nameInput.value,
-  number: numberInput.value,
-  age: ageInput.value,
-  position: positionInput.value,
-  status: statusInput.value
-})
-
-const updatePlayerErrors = () => {
-  const errors = validatePlayer(getPlayerValues(), players, editingId)
-  showFieldErrors(errors, fields)
-  return errors
+function getPlayerValues() {
+    return {
+        name: nameInput.value,
+        number: numberInput.value,
+        age: ageInput.value,
+        position: selectedPosition,
+        status: statusInput.value
+    }
 }
 
-const createActionButton = (label, action, player, className) => {
-  const button = document.createElement('button')
-  button.type = 'button'
-  button.dataset.action = action
-  button.dataset.id = player.id
-  button.className = className
-  button.textContent = label
-  return button
-}
+function drawPlayers() {
+    const filtered = getFilteredPlayers()
+    const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
 
-const createPlayerCard = (player) => {
-  const card = document.createElement('article')
-  card.className = 'relative flex flex-col gap-4 rounded-xl border border-l-4 bg-slate-800 p-5'
-  card.classList.add(player.captain ? 'border-purple-500' : 'border-slate-700')
-  card.classList.add(player.captain ? 'border-l-purple-500' : POSITIONS[player.position].border)
+    if (page > pages) page = pages
 
-  if (player.captain) {
-    const badge = document.createElement('span')
-    badge.className = 'absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-purple-600 text-sm font-bold text-white'
-    badge.textContent = 'C'
-    badge.title = 'Capitaine'
-    card.appendChild(badge)
-  }
+    const start = (page - 1) * PAGE_SIZE
+    const visible = filtered.slice(start, start + PAGE_SIZE)
 
-  const header = document.createElement('div')
-  header.className = 'flex items-center gap-4'
+    grid.innerHTML = ''
 
-  const number = document.createElement('span')
-  number.className = `flex size-12 shrink-0 items-center justify-center rounded-full text-xl font-bold ${POSITIONS[player.position].badge}`
-  number.textContent = player.number
-
-  const identity = document.createElement('div')
-  identity.className = 'min-w-0'
-
-  const name = document.createElement('h2')
-  name.className = 'truncate text-lg font-bold'
-  name.textContent = player.name
-
-  const position = document.createElement('span')
-  position.className = `mt-1 inline-block rounded px-2 py-0.5 text-xs font-bold ${POSITIONS[player.position].badge}`
-  position.textContent = POSITIONS[player.position].label
-
-  identity.append(name, position)
-  header.append(number, identity)
-
-  const age = document.createElement('p')
-  age.className = 'text-sm text-slate-400'
-  age.textContent = `${player.age} ans`
-
-  const footer = document.createElement('div')
-  footer.className = 'mt-auto flex flex-wrap items-center justify-between gap-3'
-
-  const status = document.createElement('span')
-  status.className = `rounded-full px-2 py-1 text-xs font-bold ${STATUSES[player.status].badge}`
-  status.textContent = STATUSES[player.status].label
-
-  const actions = document.createElement('div')
-  actions.className = 'flex flex-wrap items-center gap-2'
-
-  const captainButton = createActionButton('Capitaine', 'captain', player, `rounded-lg border px-3 py-1 text-sm font-bold ${player.captain ? 'border-purple-600 bg-purple-600 text-white' : 'border-slate-600 text-slate-300 hover:bg-slate-700'}`)
-  captainButton.setAttribute('aria-pressed', String(player.captain))
-  captainButton.setAttribute('aria-label', `Désigner ${player.name} comme capitaine`)
-
-  const editButton = createActionButton('Modifier', 'edit', player, 'rounded-lg bg-blue-600 px-3 py-1 text-sm font-bold text-white hover:bg-blue-700')
-  editButton.setAttribute('aria-label', `Modifier ${player.name}`)
-
-  const deleteButton = createActionButton('Supprimer', 'delete', player, 'rounded-lg bg-red-600 px-3 py-1 text-sm font-bold text-white hover:bg-red-700')
-  deleteButton.setAttribute('aria-label', `Supprimer ${player.name}`)
-
-  actions.append(captainButton, editButton, deleteButton)
-  footer.append(status, actions)
-  card.append(header, age, footer)
-
-  return card
-}
-
-const renderPagination = (totalPages) => {
-  pagination.textContent = ''
-  if (totalPages <= 1) return
-
-  const createPageButton = (label, page, disabled = false) => {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.dataset.page = page
-    button.textContent = label
-    button.className = 'rounded-lg border px-3 py-2 text-sm font-bold transition'
-    button.disabled = disabled
-    button.setAttribute('aria-label', label === 'Précédent' ? 'Page précédente' : label === 'Suivant' ? 'Page suivante' : `Page ${page}`)
-
-    if (disabled) {
-      button.classList.add('cursor-not-allowed', 'border-slate-800', 'text-slate-600')
-    } else if (page === currentPage) {
-      button.classList.add('border-green-700', 'bg-green-700', 'text-white')
-      button.setAttribute('aria-current', 'page')
+    if (visible.length === 0) {
+        grid.innerHTML = '<p class="col-span-full rounded-xl border border-slate-700 bg-slate-800 p-6 text-center text-slate-400">Aucun joueur trouvé.</p>'
     } else {
-      button.classList.add('border-slate-700', 'text-slate-300', 'hover:bg-slate-700')
+        visible.forEach(function (player) {
+            const card = template.content.firstElementChild.cloneNode(true)
+            const position = POSITIONS[player.position]
+            const status = STATUSES[player.status]
+
+            const number = card.querySelector('.player-number')
+            number.textContent = player.number
+            number.classList.add(position.text)
+
+            card.querySelector('.player-name').textContent = player.name
+            card.querySelector('.player-meta').textContent = position.label + ' · ' + player.age + ' ans'
+            card.classList.add(position.border)
+
+            const statusElement = card.querySelector('.player-status')
+            statusElement.textContent = status.label
+            statusElement.classList.add(status.color)
+
+            if (player.captain) {
+                card.querySelector('.captain-badge').classList.remove('hidden')
+            }
+
+            // click on the card buttons
+            card.querySelector('.player-captain').addEventListener('click', function () {
+                setCaptain(player.id)
+            })
+
+            card.querySelector('.player-edit').addEventListener('click', function () {
+                openPlayerModal(player)
+            })
+
+            card.querySelector('.player-delete').addEventListener('click', function () {
+                deletePlayer(player)
+            })
+
+            grid.appendChild(card)
+        })
     }
 
-    return button
-  }
-
-  pagination.appendChild(createPageButton('Précédent', currentPage - 1, currentPage === 1))
-
-  for (let page = 1; page <= totalPages; page += 1) {
-    pagination.appendChild(createPageButton(String(page), page))
-  }
-
-  pagination.appendChild(createPageButton('Suivant', currentPage + 1, currentPage === totalPages))
+    summary.textContent = filtered.length + ' joueur(s)'
+    pageLabel.textContent = 'Page ' + page + ' / ' + pages
+    prevButton.disabled = page === 1
+    nextButton.disabled = page === pages
 }
 
-const renderPlayers = () => {
-  const filtered = getFilteredPlayers()
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  if (currentPage > totalPages) currentPage = totalPages
-
-  const start = (currentPage - 1) * PAGE_SIZE
-  const visiblePlayers = filtered.slice(start, start + PAGE_SIZE)
-
-  grid.textContent = ''
-
-  if (visiblePlayers.length === 0) {
-    const empty = document.createElement('p')
-    empty.className = 'col-span-full rounded-xl border border-slate-700 bg-slate-800 p-8 text-center text-slate-400'
-    empty.textContent = 'Aucun joueur ne correspond à votre recherche.'
-    grid.appendChild(empty)
-  } else {
-    visiblePlayers.forEach((player) => grid.appendChild(createPlayerCard(player)))
-  }
-
-  summary.textContent = `${filtered.length} ${filtered.length === 1 ? 'joueur' : 'joueurs'} · page ${currentPage} sur ${totalPages}`
-  renderPagination(totalPages)
+function updateFilters() {
+    filters.querySelectorAll('button').forEach(function (button) {
+        if (button.dataset.position === positionFilter) {
+            button.classList.add('bg-green-700', 'text-white')
+            button.classList.remove('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700')
+        } else {
+            button.classList.remove('bg-green-700', 'text-white')
+            button.classList.add('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700')
+        }
+    })
 }
 
-const updateFilters = () => {
-  filters.querySelectorAll('button[data-position]').forEach((button) => {
-    const isActive = button.dataset.position === positionFilter
-    button.classList.toggle('bg-green-700', isActive)
-    button.classList.toggle('text-white', isActive)
-    button.classList.toggle('bg-slate-900', !isActive)
-    button.classList.toggle('text-slate-300', !isActive)
-    button.classList.toggle('hover:bg-slate-700', !isActive)
-    button.setAttribute('aria-pressed', String(isActive))
-  })
+function updatePositionButtons() {
+    positionButtons.forEach(function (button) {
+        if (button.dataset.position === selectedPosition) {
+            button.classList.add('ring-2', 'ring-green-500')
+        } else {
+            button.classList.remove('ring-2', 'ring-green-500')
+        }
+    })
 }
 
-const resetPlayerForm = () => {
-  editingId = null
-  form.reset()
-  modalTitle.textContent = 'Ajouter un joueur'
-  showFieldErrors({}, fields)
-}
-
-const openPlayerModal = (player = null) => {
-  form.reset()
-  showFieldErrors({}, fields)
-  editingId = player ? player.id : null
-
-  if (player) {
-    modalTitle.textContent = 'Modifier le joueur'
-    nameInput.value = player.name
-    numberInput.value = player.number
-    ageInput.value = player.age
-    positionInput.value = player.position
-    statusInput.value = player.status
-  } else {
+function openPlayerModal(player) {
+    form.reset()
+    showErrors({})
+    editingId = null
+    selectedPosition = ''
     modalTitle.textContent = 'Ajouter un joueur'
-    statusInput.value = 'fit'
-  }
 
-  openModal(modal)
-  nameInput.focus()
+    if (player) {
+        editingId = player.id
+        selectedPosition = player.position
+        modalTitle.textContent = 'Modifier le joueur'
+        nameInput.value = player.name
+        numberInput.value = player.number
+        ageInput.value = player.age
+        statusInput.value = player.status
+    }
+
+    updatePositionButtons()
+    openModal(modal)
+    nameInput.focus()
 }
 
-const deletePlayer = (player) => {
-  if (!window.confirm(`Supprimer ${player.name} de l'effectif ?`)) return
-
-  players = players.filter((item) => item.id !== player.id)
-  savePlayers(players)
-  renderPlayers()
+function closePlayerModal() {
+    closeModal(modal)
+    form.reset()
+    showErrors({})
+    editingId = null
+    selectedPosition = ''
+    updatePositionButtons()
 }
 
-const setCaptain = (playerId) => {
-  players = players.map((player) => ({ ...player, captain: player.id === playerId }))
-  savePlayers(players)
-  renderPlayers()
+function setCaptain(id) {
+    players = players.map(function (player) {
+        return { ...player, captain: player.id === id }
+    })
+
+    savePlayers(players)
+    drawPlayers()
 }
 
-filters.addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-position]')
-  if (!button) return
+function deletePlayer(player) {
+    if (!confirm('Supprimer ' + player.name + ' ?')) return
 
-  positionFilter = button.dataset.position
-  currentPage = 1
-  updateFilters()
-  renderPlayers()
+    players = players.filter(function (item) {
+        return item.id !== player.id
+    })
+
+    savePlayers(players)
+    drawPlayers()
+}
+
+// search and filters
+searchInput.addEventListener('input', function () {
+    search = searchInput.value
+    page = 1
+    drawPlayers()
 })
 
-searchInput.addEventListener('input', () => {
-  searchTerm = searchInput.value
-  currentPage = 1
-  renderPlayers()
+filters.querySelectorAll('button').forEach(function (button) {
+    button.addEventListener('click', function () {
+        positionFilter = button.dataset.position
+        page = 1
+        updateFilters()
+        drawPlayers()
+    })
 })
 
-searchInput.form.addEventListener('submit', (event) => event.preventDefault())
-
-pagination.addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-page]')
-  if (!button || button.disabled) return
-
-  currentPage = Number(button.dataset.page)
-  renderPlayers()
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+prevButton.addEventListener('click', function () {
+    page = page - 1
+    drawPlayers()
 })
 
-grid.addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-action]')
-  if (!button) return
-
-  const player = players.find((item) => item.id === button.dataset.id)
-  if (!player) return
-
-  if (button.dataset.action === 'edit') openPlayerModal(player)
-  if (button.dataset.action === 'delete') deletePlayer(player)
-  if (button.dataset.action === 'captain') setCaptain(player.id)
+nextButton.addEventListener('click', function () {
+    page = page + 1
+    drawPlayers()
 })
 
-form.addEventListener('input', updatePlayerErrors)
-form.addEventListener('change', updatePlayerErrors)
-
-form.addEventListener('submit', (event) => {
-  event.preventDefault()
-
-  const values = getPlayerValues()
-  const errors = validatePlayer(values, players, editingId)
-  showFieldErrors(errors, fields)
-
-  if (Object.keys(errors).length > 0) {
-    fields[Object.keys(errors)[0]].input.focus()
-    return
-  }
-
-  const playerData = {
-    name: values.name.trim(),
-    number: Number(values.number),
-    age: Number(values.age),
-    position: values.position,
-    status: values.status
-  }
-
-  if (editingId) {
-    players = players.map((player) => (player.id === editingId ? { ...player, ...playerData } : player))
-  } else {
-    players = [{ id: String(Date.now()), ...playerData, captain: false, slot: '' }, ...players]
-    currentPage = 1
-  }
-
-  savePlayers(players)
-  closeModal(modal)
-  resetPlayerForm()
-  renderPlayers()
+// choose the position in the modal
+positionButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+        selectedPosition = button.dataset.position
+        updatePositionButtons()
+        showErrors(checkPlayer(getPlayerValues(), players, editingId))
+    })
 })
 
-openButton.addEventListener('click', () => openPlayerModal())
-setupModal(modal, closeButtons, resetPlayerForm)
+form.addEventListener('input', function () {
+    showErrors(checkPlayer(getPlayerValues(), players, editingId))
+})
+
+form.addEventListener('change', function () {
+    showErrors(checkPlayer(getPlayerValues(), players, editingId))
+})
+
+form.addEventListener('submit', function (event) {
+    event.preventDefault()
+
+    const values = getPlayerValues()
+    const errors = checkPlayer(values, players, editingId)
+    showErrors(errors)
+
+    if (Object.keys(errors).length > 0) return
+
+    const player = {
+        name: values.name.trim(),
+        number: Number(values.number),
+        age: Number(values.age),
+        position: values.position,
+        status: values.status
+    }
+
+    if (editingId) {
+        players = players.map(function (item) {
+            if (item.id === editingId) return { ...item, ...player }
+            return item
+        })
+    } else {
+        players = [{ id: String(Date.now()), ...player, captain: false, slot: '' }, ...players]
+        page = 1
+    }
+
+    savePlayers(players)
+    closePlayerModal()
+    drawPlayers()
+})
+
+openButton.addEventListener('click', function () {
+    openPlayerModal()
+})
+
+closeButton.addEventListener('click', closePlayerModal)
+cancelButton.addEventListener('click', closePlayerModal)
 
 updateFilters()
-renderPlayers()
+drawPlayers()

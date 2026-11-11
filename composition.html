@@ -4,108 +4,135 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Préparez la composition d'Atlas FC sur Tachkila.">
+    <meta name="description" content="Place les joueurs d'Atlas FC sur le terrain en 4-4-2.">
     <title>Tachkila | Composition</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script type="module" src="js/composition.js"></script>
-
 </head>
-
 
 <body class="bg-slate-900 text-white">
 
-
-    <header class="border-b border-slate-700 bg-slate-900 font-bold">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
-            <a href="index.html" class="flex items-center gap-2 text-white" aria-label="Tachkila, accueil">
-                <img src="img/logo.png.png" width="40" height="40" alt="">
-                <span class="text-3xl">TACHKILA</span>
+    <header class="bg-slate-800 font-bold">
+        <div class="flex min-h-16 flex-wrap items-center justify-between gap-4 px-5 py-2">
+            <a href="index.html" class="flex items-center gap-2">
+                <img src="img/logo.png.png" width="40" height="40" alt="" class="rounded-full">
+                <h1 class="text-[30px]">TACHKILA</h1>
             </a>
 
-            <nav aria-label="Navigation principale" class="rounded-2xl border border-slate-700 bg-slate-800 p-2">
-                <ul class="flex items-center gap-1 sm:gap-2">
-                    <li><a href="index.html"
-                            class="block rounded-xl px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white">Effectif</a>
-                    </li>
-                    <li><a href="composition.html" aria-current="page"
-                            class="block rounded-xl bg-green-700 px-4 py-2 text-white">Composition</a></li>
-                    <li><a href="matchs.html"
-                            class="block rounded-xl px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white">Matchs</a>
-                    </li>
+            <nav>
+                <ul class="flex flex-wrap items-center gap-2">
+                    <li><a href="index.html" class="block px-3 py-1 text-slate-300 hover:text-white">Effectif</a></li>
+                    <li><a href="composition.html" class="block rounded-lg bg-green-700 px-3 py-1">Composition</a></li>
+                    <li><a href="matchs.html" class="block px-3 py-1 text-slate-300 hover:text-white">Matchs</a></li>
                 </ul>
             </nav>
 
-            <ul class="hidden items-center gap-3 text-sm lg:flex" aria-label="Légende des postes">
-                <li class="flex items-center gap-1 text-amber-400"><span
-                        class="size-3 rounded-full bg-amber-400"></span> GB</li>
-                <li class="flex items-center gap-1 text-blue-400"><span
-                        class="size-3 rounded-full bg-blue-400"></span> DEF</li>
-                <li class="flex items-center gap-1 text-green-400"><span
-                        class="size-3 rounded-full bg-green-400"></span> MIL</li>
-                <li class="flex items-center gap-1 text-red-400"><span class="size-3 rounded-full bg-red-400"></span> ATT
-                </li>
+            <ul class="flex items-center gap-3 text-sm">
+                <li class="flex items-center gap-1 text-amber-400"><span class="size-2.5 rounded-full bg-amber-400"></span> GB</li>
+                <li class="flex items-center gap-1 text-blue-400"><span class="size-2.5 rounded-full bg-blue-500"></span> DEF</li>
+                <li class="flex items-center gap-1 text-green-400"><span class="size-2.5 rounded-full bg-green-500"></span> MIL</li>
+                <li class="flex items-center gap-1 text-red-400"><span class="size-2.5 rounded-full bg-red-500"></span> ATT</li>
             </ul>
+
+            <div class="flex items-center gap-2">
+                <p class="text-slate-400">Schéma</p>
+                <div class="rounded-md bg-slate-900 px-3 py-1">4-4-2</div>
+            </div>
         </div>
     </header>
 
+    <main class="flex flex-col md:flex-row">
 
-    <main class="flex flex-col gap-5 p-5 lg:flex-row lg:min-h-[calc(100vh-81px)]">
+        <aside class="w-full shrink-0 border-b border-slate-700 bg-slate-800 p-4 md:h-[calc(100vh-64px)] md:w-[30%] md:overflow-y-auto md:border-b-0 md:border-r">
+            <a href="index.html" class="mt-2 block rounded-2xl bg-green-700 py-3 text-center text-lg font-bold hover:bg-green-800">
+                + Ajoute un joueur
+            </a>
 
-
-        <aside class="w-full rounded-2xl border border-slate-700 bg-slate-800 p-4 lg:w-[30%]">
-            <div class="flex items-center justify-between gap-2">
-                <h1 class="text-2xl font-bold">Composition</h1>
-                <span id="squad-count" class="text-sm text-slate-400"></span>
+            <div class="mt-6 flex items-center justify-between">
+                <h2 class="text-xl font-bold">Effectif</h2>
+                <span id="squad-count" class="rounded-lg border border-slate-700 px-3 py-1 text-sm"></span>
             </div>
-            <p id="composition-hint" class="mt-2 text-sm text-slate-400">Sélectionnez un joueur puis un poste sur le
-                terrain.</p>
-            <div id="available-players"
-                class="mt-4 flex max-h-[55vh] flex-col gap-2 overflow-y-auto pr-1 lg:max-h-[calc(100vh-280px)]"></div>
+
+            <p class="mt-4 text-sm text-slate-400">
+                Clique sur un joueur puis sur une position du terrain. Clique encore sur la case pour retirer le joueur.
+            </p>
+
+            <div id="available-players" class="mt-4 flex flex-col gap-3"></div>
         </aside>
 
-
-        <div class="flex-1 rounded-2xl border border-slate-700 bg-slate-800 p-5">
-
+        <div class="flex w-full flex-col items-center justify-center p-5 md:w-[70%]">
             <div class="field-grid">
 
+                <button type="button" class="field gb" data-slot="gb">
+                    <span class="slot-code">GB</span>
+                    <span class="slot-player">Libre</span>
+                </button>
 
-                <button type="button"
-                    class="field gb flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="gb" data-label="GB" aria-label="Poste GB">GB</button>
-                <button type="button"
-                    class="field dc-1 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="dc-1" data-label="DC" aria-label="Poste DC">DC</button>
-                <button type="button"
-                    class="field dc-2 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="dc-2" data-label="DC" aria-label="Poste DC">DC</button>
-                <button type="button"
-                    class="field dg flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="dg" data-label="DG" aria-label="Poste DG">DG</button>
-                <button type="button"
-                    class="field dd flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="dd" data-label="DD" aria-label="Poste DD">DD</button>
-                <button type="button"
-                    class="field mc-1 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="mc-1" data-label="MC" aria-label="Poste MC">MC</button>
-                <button type="button"
-                    class="field mc-2 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="mc-2" data-label="MC" aria-label="Poste MC">MC</button>
-                <button type="button"
-                    class="field mg flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="mg" data-label="MG" aria-label="Poste MG">MG</button>
-                <button type="button"
-                    class="field md flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="md" data-label="MD" aria-label="Poste MD">MD</button>
-                <button type="button"
-                    class="field bu-1 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="bu-1" data-label="BU" aria-label="Poste BU">BU</button>
-                <button type="button"
-                    class="field bu-2 flex flex-col items-center justify-center gap-1 text-xl font-bold tracking-widest"
-                    data-slot="bu-2" data-label="BU" aria-label="Poste BU">BU</button>
+                <button type="button" class="field dc-1" data-slot="dc-1">
+                    <span class="slot-code">DC</span>
+                    <span class="slot-player">Libre</span>
+                </button>
 
+                <button type="button" class="field dc-2" data-slot="dc-2">
+                    <span class="slot-code">DC</span>
+                    <span class="slot-player">Libre</span>
+                </button>
 
+                <button type="button" class="field dg" data-slot="dg">
+                    <span class="slot-code">DG</span>
+                    <span class="slot-player">Libre</span>
+                </button>
 
+                <button type="button" class="field dd" data-slot="dd">
+                    <span class="slot-code">DD</span>
+                    <span class="slot-player">Libre</span>
+                </button>
+
+                <button type="button" class="field mc-1" data-slot="mc-1">
+                    <span class="slot-code">MC</span>
+                    <span class="slot-player">Libre</span>
+                </button>
+
+                <button type="button" class="field mc-2" data-slot="mc-2">
+                    <span class="slot-code">MC</span>
+                    <span class="slot-player">Libre</span>
+                </button>
+
+                <button type="button" class="field mg" data-slot="mg">
+                    <span class="slot-code">MG</span>
+                    <span class="slot-player">Libre</span>
+                </button>
+
+                <button type="button" class="field md" data-slot="md">
+                    <span class="slot-code">MD</span>
+                    <span class="slot-player">Libre</span>
+                </button>
+
+                <button type="button" class="field bu-1" data-slot="bu-1">
+                    <span class="slot-code">BU</span>
+                    <span class="slot-player">Libre</span>
+                </button>
+
+                <button type="button" class="field bu-2" data-slot="bu-2">
+                    <span class="slot-code">BU</span>
+                    <span class="slot-player">Libre</span>
+                </button>
+
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
+                <div class="field"></div>
                 <div class="field"></div>
                 <div class="field"></div>
                 <div class="field"></div>
@@ -191,9 +218,23 @@
 
             </div>
 
+            <p id="pitch-hint" class="mt-4 text-center text-sm text-slate-400">
+                Gardien à gauche → attaque à droite. Joueurs placés : 0 / 11
+            </p>
         </div>
 
     </main>
+
+    <template id="squad-template">
+        <button type="button" class="flex w-full items-center gap-3 rounded-xl border border-slate-700 bg-slate-900 p-3 text-left hover:bg-slate-700">
+            <span class="squad-number flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-600 font-bold"></span>
+            <span class="min-w-0 flex-1">
+                <span class="squad-name block truncate font-bold">Joueur</span>
+                <span class="squad-meta block text-xs text-slate-400"></span>
+            </span>
+            <span class="squad-status text-xs font-bold"></span>
+        </button>
+    </template>
 
 </body>
 

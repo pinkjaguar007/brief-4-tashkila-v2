@@ -4,185 +4,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gérez l'effectif d'Atlas FC sur Tachkila.">
+    <meta name="description" content="Gère l'effectif d'Atlas FC : joueurs, postes, statuts et capitaine.">
     <title>Tachkila | Effectif</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script type="module" src="js/players.js"></script>
-
 </head>
-
 
 <body class="bg-slate-900 text-white">
 
-
-    <header class="border-b border-slate-700 bg-slate-900 font-bold">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
-            <a href="index.html" class="flex items-center gap-2 text-white" aria-label="Tachkila, accueil">
-                <img src="img/logo.png.png" width="40" height="40" alt="">
-                <span class="text-3xl">TACHKILA</span>
+    <header class="bg-slate-800 font-bold">
+        <div class="flex min-h-16 flex-wrap items-center justify-between gap-4 px-5 py-2">
+            <a href="index.html" class="flex items-center gap-2">
+                <img src="img/logo.png.png" width="40" height="40" alt="" class="rounded-full">
+                <h1 class="text-[30px]">TACHKILA</h1>
             </a>
 
-            <nav aria-label="Navigation principale" class="rounded-2xl border border-slate-700 bg-slate-800 p-2">
-                <ul class="flex items-center gap-1 sm:gap-2">
-                    <li><a href="index.html" aria-current="page"
-                            class="block rounded-xl bg-green-700 px-4 py-2 text-white">Effectif</a></li>
-                    <li><a href="composition.html"
-                            class="block rounded-xl px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white">Composition</a>
-                    </li>
-                    <li><a href="matchs.html"
-                            class="block rounded-xl px-4 py-2 text-slate-300 hover:bg-slate-700 hover:text-white">Matchs</a>
-                    </li>
+            <nav>
+                <ul class="flex flex-wrap items-center gap-2">
+                    <li><a href="index.html" class="block rounded-lg bg-green-700 px-3 py-1">Effectif</a></li>
+                    <li><a href="composition.html" class="block px-3 py-1 text-slate-300 hover:text-white">Composition</a></li>
+                    <li><a href="matchs.html" class="block px-3 py-1 text-slate-300 hover:text-white">Matchs</a></li>
                 </ul>
             </nav>
 
-            <ul class="hidden items-center gap-3 text-sm lg:flex" aria-label="Légende des postes">
-                <li class="flex items-center gap-1 text-amber-400"><span
-                        class="size-3 rounded-full bg-amber-400"></span> GB</li>
-                <li class="flex items-center gap-1 text-blue-400"><span
-                        class="size-3 rounded-full bg-blue-400"></span> DEF</li>
-                <li class="flex items-center gap-1 text-green-400"><span
-                        class="size-3 rounded-full bg-green-400"></span> MIL</li>
-                <li class="flex items-center gap-1 text-red-400"><span class="size-3 rounded-full bg-red-400"></span> ATT
-                </li>
+            <ul class="flex items-center gap-3 text-sm">
+                <li class="flex items-center gap-1 text-amber-400"><span class="size-2.5 rounded-full bg-amber-400"></span> GB</li>
+                <li class="flex items-center gap-1 text-blue-400"><span class="size-2.5 rounded-full bg-blue-500"></span> DEF</li>
+                <li class="flex items-center gap-1 text-green-400"><span class="size-2.5 rounded-full bg-green-500"></span> MIL</li>
+                <li class="flex items-center gap-1 text-red-400"><span class="size-2.5 rounded-full bg-red-500"></span> ATT</li>
             </ul>
         </div>
     </header>
 
+    <main class="p-5">
 
-    <main class="mx-auto max-w-7xl px-5 py-8">
-
-
-        <div class="flex flex-wrap items-end justify-between gap-4">
-
-            <div>
-                <h1 class="text-4xl font-bold">Effectif</h1>
-                <p class="mt-1 text-sm text-slate-400">Gérez les joueurs d'Atlas FC</p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <h2 class="text-2xl font-bold">Effectif</h2>
+                <span id="players-summary" class="rounded-lg border border-slate-700 px-3 py-1 text-sm"></span>
             </div>
 
-
-            <button id="open-player-modal" type="button"
-                class="rounded-2xl bg-green-700 px-5 py-3 font-bold text-white hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-400">
-                + Ajouter un joueur
+            <button id="open-player-modal" type="button" class="rounded-2xl bg-green-700 px-5 py-2.5 font-bold hover:bg-green-800">
+                + Ajoute un joueur
             </button>
-
         </div>
 
+        <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <input id="player-search" type="search" placeholder="Rechercher un joueur..."
+                aria-label="Rechercher un joueur"
+                class="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-white lg:max-w-sm">
 
-        <section class="mt-6 flex flex-col gap-4 rounded-2xl border border-slate-700 bg-slate-800 p-4 xl:flex-row xl:items-center xl:justify-between"
-            aria-label="Recherche et filtres">
-
-            <form role="search" class="flex-1">
-                <label for="player-search" class="sr-only">Rechercher un joueur par son nom</label>
-                <input id="player-search" type="search" placeholder="Rechercher un joueur..."
-                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500">
-                <button type="submit" class="sr-only">Rechercher</button>
-            </form>
-
-            <div id="position-filters" class="flex flex-wrap gap-2" role="group" aria-label="Filtrer par poste">
-                <button type="button" data-position="all" aria-pressed="true"
-                    class="rounded-xl bg-green-700 px-4 py-2 font-bold text-white">Tous</button>
-                <button type="button" data-position="gardien" aria-pressed="false"
-                    class="rounded-xl bg-slate-900 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">GB</button>
-                <button type="button" data-position="defenseur" aria-pressed="false"
-                    class="rounded-xl bg-slate-900 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">DEF</button>
-                <button type="button" data-position="milieu" aria-pressed="false"
-                    class="rounded-xl bg-slate-900 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">MIL</button>
-                <button type="button" data-position="attaquant" aria-pressed="false"
-                    class="rounded-xl bg-slate-900 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">ATT</button>
+            <div id="position-filters" class="flex flex-wrap gap-2">
+                <button type="button" data-position="all" class="rounded-xl bg-green-700 px-4 py-2 font-bold">Tous</button>
+                <button type="button" data-position="gardien" class="rounded-xl bg-slate-800 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">GB</button>
+                <button type="button" data-position="defenseur" class="rounded-xl bg-slate-800 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">DEF</button>
+                <button type="button" data-position="milieu" class="rounded-xl bg-slate-800 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">MIL</button>
+                <button type="button" data-position="attaquant" class="rounded-xl bg-slate-800 px-4 py-2 font-bold text-slate-300 hover:bg-slate-700">ATT</button>
             </div>
+        </div>
 
-        </section>
+        <section id="players-grid" class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"></section>
 
-
-        <p id="players-summary" class="mt-6 text-sm text-slate-400" aria-live="polite"></p>
-
-        <section id="players-grid" class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-            aria-label="Liste des joueurs"></section>
-
-        <nav id="pagination" class="mt-6 flex flex-wrap items-center justify-center gap-2"
-            aria-label="Pagination de l'effectif"></nav>
-
+        <div class="mt-6 flex items-center justify-center gap-3">
+            <button id="prev-page" type="button" class="rounded-xl bg-slate-800 px-4 py-2 font-bold hover:bg-slate-700 disabled:opacity-50">Précédent</button>
+            <span id="page-label" class="text-sm text-slate-400"></span>
+            <button id="next-page" type="button" class="rounded-xl bg-slate-800 px-4 py-2 font-bold hover:bg-slate-700 disabled:opacity-50">Suivant</button>
+        </div>
 
     </main>
 
+    <!-- add / edit player -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+        <form id="player-form" novalidate class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-700 p-6">
 
-    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4" role="dialog"
-        aria-modal="true" aria-labelledby="player-modal-title">
-
-        <form id="player-form" data-modal-panel novalidate
-            class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-800 p-6">
-
-            <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center justify-between gap-3">
                 <h2 id="player-modal-title" class="text-xl font-bold">Ajouter un joueur</h2>
+                <button id="close-player-modal" type="button" aria-label="Fermer"
+                    class="rounded-2xl bg-slate-900 p-2 font-bold hover:bg-slate-800">X</button>
+            </div>
 
-                <button type="button" data-close-player aria-label="Fermer la modale"
-                    class="rounded-lg px-2 py-1 text-xl text-slate-400 hover:bg-slate-700 hover:text-white">
-                    ✕
+            <div class="mt-5">
+                <label class="mb-2 block font-bold" for="player-name">Nom complet</label>
+                <input type="text" id="player-name" placeholder="Ex. Ayoub Mansouri" autocomplete="off"
+                    class="w-full rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-white">
+                <p id="player-name-error" class="form-error mt-1 text-sm text-red-400"></p>
+            </div>
+
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="mb-2 block font-bold" for="player-number">Numéro (1 à 99)</label>
+                    <input type="number" id="player-number" placeholder="Ex. 7"
+                        class="w-full rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-white">
+                    <p id="player-number-error" class="form-error mt-1 text-sm text-red-400"></p>
+                </div>
+
+                <div>
+                    <label class="mb-2 block font-bold" for="player-age">Âge (18 à 39)</label>
+                    <input type="number" id="player-age" placeholder="Ex. 24"
+                        class="w-full rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-white">
+                    <p id="player-age-error" class="form-error mt-1 text-sm text-red-400"></p>
+                </div>
+            </div>
+
+            <p class="mt-4 font-bold">Poste</p>
+            <div id="position-buttons" class="mt-2 grid grid-cols-2 gap-3">
+                <button type="button" data-position="gardien"
+                    class="position-button flex items-center gap-3 rounded-2xl border border-slate-600 bg-slate-900 px-4 py-2.5 text-left hover:bg-slate-800">
+                    <span class="size-2.5 shrink-0 rounded-full bg-amber-400"></span> Gardien
+                </button>
+                <button type="button" data-position="defenseur"
+                    class="position-button flex items-center gap-3 rounded-2xl border border-slate-600 bg-slate-900 px-4 py-2.5 text-left hover:bg-slate-800">
+                    <span class="size-2.5 shrink-0 rounded-full bg-blue-500"></span> Défenseur
+                </button>
+                <button type="button" data-position="milieu"
+                    class="position-button flex items-center gap-3 rounded-2xl border border-slate-600 bg-slate-900 px-4 py-2.5 text-left hover:bg-slate-800">
+                    <span class="size-2.5 shrink-0 rounded-full bg-green-500"></span> Milieu
+                </button>
+                <button type="button" data-position="attaquant"
+                    class="position-button flex items-center gap-3 rounded-2xl border border-slate-600 bg-slate-900 px-4 py-2.5 text-left hover:bg-slate-800">
+                    <span class="size-2.5 shrink-0 rounded-full bg-red-500"></span> Attaquant
                 </button>
             </div>
+            <p id="player-position-error" class="form-error mt-1 text-sm text-red-400"></p>
 
-            <div class="mt-6 space-y-5">
-                <div>
-                    <label class="mb-2 block font-bold" for="player-name">Nom complet</label>
-                    <input type="text" id="player-name" name="name" autocomplete="name" required
-                        aria-describedby="player-name-error"
-                        class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
-                    <p id="player-name-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="mb-2 block font-bold" for="player-number">Numéro</label>
-                        <input type="number" id="player-number" name="number" min="1" max="99" inputmode="numeric"
-                            required aria-describedby="player-number-error"
-                            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
-                        <p id="player-number-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
-                    </div>
-
-                    <div>
-                        <label class="mb-2 block font-bold" for="player-age">Âge</label>
-                        <input type="number" id="player-age" name="age" min="18" max="39" inputmode="numeric" required
-                            aria-describedby="player-age-error"
-                            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
-                        <p id="player-age-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
-                    </div>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="mb-2 block font-bold" for="player-position">Poste</label>
-                        <select id="player-position" name="position" required aria-describedby="player-position-error"
-                            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
-                            <option value="">Choisir un poste</option>
-                            <option value="gardien">Gardien</option>
-                            <option value="defenseur">Défenseur</option>
-                            <option value="milieu">Milieu</option>
-                            <option value="attaquant">Attaquant</option>
-                        </select>
-                        <p id="player-position-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
-                    </div>
-
-                    <div>
-                        <label class="mb-2 block font-bold" for="player-status">Statut</label>
-                        <select id="player-status" name="status" aria-describedby="player-status-error"
-                            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
-                            <option value="fit">En forme</option>
-                            <option value="injured">Blessé</option>
-                        </select>
-                        <p id="player-status-error" class="mt-1 min-h-5 text-sm text-red-400" aria-live="polite"></p>
-                    </div>
-                </div>
+            <div class="mt-4">
+                <label class="mb-2 block font-bold" for="player-status">Statut</label>
+                <select id="player-status"
+                    class="w-full rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-white">
+                    <option value="fit">En forme</option>
+                    <option value="injured">Blessé</option>
+                </select>
+                <p id="player-status-error" class="form-error mt-1 text-sm text-red-400"></p>
             </div>
 
-            <div class="mt-6 flex justify-end gap-3">
-                <button type="button" data-close-player
-                    class="rounded-xl border border-slate-600 px-6 py-2.5 font-bold text-white hover:bg-slate-700">
+            <div class="mt-6 flex justify-end gap-2">
+                <button id="cancel-player" type="button" class="rounded-xl bg-slate-500 px-6 py-2.5 font-bold hover:bg-slate-600">
                     Annuler
                 </button>
-
-                <button type="submit"
-                    class="rounded-xl bg-green-700 px-6 py-2.5 font-bold text-white hover:bg-green-800">
+                <button type="submit" class="rounded-xl bg-green-700 px-6 py-2.5 font-bold hover:bg-green-800">
                     Enregistrer
                 </button>
             </div>
@@ -190,6 +150,29 @@
         </form>
     </div>
 
+    <template id="player-template">
+        <article class="flex flex-col gap-3 rounded-xl border border-l-4 border-slate-700 bg-slate-800 p-4">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="player-number flex size-10 shrink-0 items-center justify-center rounded-full bg-slate-900 font-bold"></span>
+                    <div class="min-w-0">
+                        <h3 class="player-name truncate font-bold">Nom du joueur</h3>
+                        <p class="player-meta text-sm text-slate-400"></p>
+                    </div>
+                </div>
+                <span class="captain-badge hidden rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-bold text-slate-900">C</span>
+            </div>
+
+            <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
+                <span class="player-status text-sm font-bold"></span>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" class="player-captain rounded-lg border border-slate-600 px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700">Capitaine</button>
+                    <button type="button" class="player-edit rounded-lg bg-blue-600 px-2 py-1 text-xs font-bold hover:bg-blue-700">Modifier</button>
+                    <button type="button" class="player-delete rounded-lg bg-red-600 px-2 py-1 text-xs font-bold hover:bg-red-700">Supprimer</button>
+                </div>
+            </div>
+        </article>
+    </template>
 
 </body>
 

@@ -1,400 +1,362 @@
 import { getMatches, saveMatches } from './data.js'
-import { validateMatch, validateScore } from './validation.js'
-import { openModal, closeModal, setupModal, showFieldErrors, formatLongDate } from './ui.js'
-
-const RESULTS = {
-  win: { label: 'Victoire', text: 'text-green-400', badge: 'bg-green-500/15 text-green-300' },
-  draw: { label: 'Nul', text: 'text-slate-300', badge: 'bg-slate-500/20 text-slate-300' },
-  loss: { label: 'Défaite', text: 'text-red-400', badge: 'bg-red-500/15 text-red-300' }
-}
+import { checkMatch, checkScore } from './validation.js'
+import { openModal, closeModal, showErrors, formatDate } from './ui.js'
 
 const grid = document.querySelector('#matches-grid')
+const summary = document.querySelector('#matches-summary')
 const tabs = document.querySelector('#match-tabs')
 const searchInput = document.querySelector('#match-search')
-const summary = document.querySelector('#matches-summary')
 const openButton = document.querySelector('#open-match-modal')
+const template = document.querySelector('#match-template')
 
 const matchModal = document.querySelector('#match-modal')
 const matchForm = document.querySelector('#match-form')
 const matchModalTitle = document.querySelector('#match-modal-title')
-const matchCloseButtons = document.querySelectorAll('[data-close-match]')
+const closeMatchButton = document.querySelector('#close-match-modal')
+const cancelMatchButton = document.querySelector('#cancel-match')
 const opponentInput = document.querySelector('#match-opponent')
 const dateInput = document.querySelector('#match-date')
 const timeInput = document.querySelector('#match-time')
 const venueInput = document.querySelector('#match-venue')
-const locationFieldset = document.querySelector('#match-location-fieldset')
-
-const matchFields = {
-  opponent: { input: opponentInput, error: document.querySelector('#match-opponent-error') },
-  date: { input: dateInput, error: document.querySelector('#match-date-error') },
-  time: { input: timeInput, error: document.querySelector('#match-time-error') },
-  venue: { input: venueInput, error: document.querySelector('#match-venue-error') },
-  location: { input: locationFieldset, error: document.querySelector('#match-location-error') }
-}
 
 const scoreModal = document.querySelector('#score-modal')
 const scoreForm = document.querySelector('#score-form')
 const scoreModalTitle = document.querySelector('#score-modal-title')
 const scoreMatchLabel = document.querySelector('#score-match-label')
-const scoreCloseButtons = document.querySelectorAll('[data-close-score]')
+const closeScoreButton = document.querySelector('#close-score-modal')
+const cancelScoreButton = document.querySelector('#cancel-score')
 const teamScoreInput = document.querySelector('#team-score')
 const opponentScoreInput = document.querySelector('#opponent-score')
 
-const scoreFields = {
-  teamScore: { input: teamScoreInput, error: document.querySelector('#team-score-error') },
-  opponentScore: { input: opponentScoreInput, error: document.querySelector('#opponent-score-error') }
-}
-
 let matches = getMatches()
 let activeTab = 'all'
-let searchTerm = ''
+let search = ''
 let editingId = null
 let scoringId = null
 
-const getMatchDateTime = (match) => new Date(`${match.date}T${match.time}`)
-
-const isMatchPlayed = (match) => getMatchDateTime(match).getTime() <= Date.now()
-
-const hasScore = (match) => Number.isInteger(match.teamScore) && Number.isInteger(match.opponentScore)
-
-const getMatchResult = (match) => {
-  if (match.teamScore > match.opponentScore) return 'win'
-  if (match.teamScore < match.opponentScore) return 'loss'
-  return 'draw'
+function getMatchDate(match) {
+    return new Date(match.date + 'T' + match.time)
 }
 
-const getMatchValues = () => {
-  const location = matchForm.querySelector('input[name="location"]:checked')
-
-  return {
-    opponent: opponentInput.value,
-    date: dateInput.value,
-    time: timeInput.value,
-    venue: venueInput.value,
-    location: location ? location.value : ''
-  }
+function isPlayed(match) {
+    return getMatchDate(match).getTime() <= Date.now()
 }
 
-const getScoreValues = () => ({
-  teamScore: teamScoreInput.value,
-  opponentScore: opponentScoreInput.value
-})
+function hasScore(match) {
+    return typeof match.teamScore === 'number' && typeof match.opponentScore === 'number'
+}
 
-const getFilteredMatches = () => {
-  const term = searchTerm.trim().toLowerCase()
+function getResult(match) {
+    if (match.teamScore > match.opponentScore) {
+        return { label: 'Victoire', color: 'text-green-400' }
+    }
 
-  return matches
-    .filter((match) => {
-      const played = isMatchPlayed(match)
-      const matchesTab =
-        activeTab === 'all' ||
-        (activeTab === 'played' && played) ||
-        (activeTab === 'upcoming' && !played)
-      const matchesSearch = match.opponent.toLowerCase().includes(term)
-      return matchesTab && matchesSearch
+    if (match.teamScore < match.opponentScore) {
+        return { label: 'Défaite', color: 'text-red-400' }
+    }
+
+    return { label: 'Nul', color: 'text-slate-300' }
+}
+
+function getLocationValue() {
+    const checked = document.querySelector('input[name="location"]:checked')
+    return checked ? checked.value : ''
+}
+
+function getMatchValues() {
+    return {
+        opponent: opponentInput.value,
+        date: dateInput.value,
+        time: timeInput.value,
+        venue: venueInput.value,
+        location: getLocationValue()
+    }
+}
+
+function getScoreValues() {
+    return {
+        teamScore: teamScoreInput.value,
+        opponentScore: opponentScoreInput.value
+    }
+}
+
+function getFilteredMatches() {
+    const term = search.trim().toLowerCase()
+
+    return matches.filter(function (match) {
+        const played = isPlayed(match)
+
+        const sameTab = activeTab === 'all' ||
+            (activeTab === 'played' && played) ||
+            (activeTab === 'upcoming' && !played)
+
+        const sameOpponent = match.opponent.toLowerCase().includes(term)
+
+        return sameTab && sameOpponent
+    }).sort(function (first, second) {
+        return getMatchDate(first) - getMatchDate(second)
     })
-    .sort((first, second) => getMatchDateTime(first) - getMatchDateTime(second))
 }
 
-const createMatchCard = (match) => {
-  const played = isMatchPlayed(match)
-  const scored = hasScore(match)
+function drawMatches() {
+    const filtered = getFilteredMatches()
 
-  const card = document.createElement('article')
-  card.className = 'flex flex-col gap-4 rounded-2xl border border-slate-700 bg-slate-800 p-5'
+    grid.innerHTML = ''
 
-  const header = document.createElement('div')
-  header.className = 'flex items-start justify-between gap-3'
+    if (filtered.length === 0) {
+        grid.innerHTML = '<p class="col-span-full rounded-xl border border-slate-700 bg-slate-800 p-6 text-center text-slate-400">Aucun match trouvé.</p>'
+        summary.textContent = '0 match'
+        return
+    }
 
-  const opponent = document.createElement('h2')
-  opponent.className = 'text-xl font-bold'
-  opponent.textContent = match.opponent
+    filtered.forEach(function (match) {
+        const card = template.content.firstElementChild.cloneNode(true)
+        const played = isPlayed(match)
+        const scored = hasScore(match)
 
-  const locationBadge = document.createElement('span')
-  const isHome = match.location === 'home'
-  locationBadge.className = `shrink-0 rounded-full px-2 py-1 text-xs font-bold ${isHome ? 'bg-green-500/15 text-green-300' : 'bg-blue-500/15 text-blue-300'}`
-  locationBadge.textContent = isHome ? 'Domicile' : 'Extérieur'
+        card.querySelector('.match-opponent').textContent = match.opponent
 
-  header.append(opponent, locationBadge)
+        const location = card.querySelector('.match-location')
 
-  const meta = document.createElement('div')
-  meta.className = 'space-y-1 text-sm text-slate-400'
+        if (match.location === 'home') {
+            location.textContent = 'Domicile'
+            location.classList.add('bg-green-500/20', 'text-green-300')
+        } else {
+            location.textContent = 'Extérieur'
+            location.classList.add('bg-blue-500/20', 'text-blue-300')
+        }
 
-  const dateLine = document.createElement('p')
-  const date = document.createElement('time')
-  date.dateTime = `${match.date}T${match.time}`
-  date.textContent = `Le ${formatLongDate(match.date)} à ${match.time}`
-  dateLine.appendChild(date)
+        card.querySelector('.match-date').textContent = formatDate(match.date) + ' à ' + match.time
+        card.querySelector('.match-venue').textContent = match.venue
 
-  const venue = document.createElement('p')
-  venue.textContent = match.venue
+        const status = card.querySelector('.match-status')
+        status.textContent = played ? 'Joué' : 'À venir'
 
-  meta.append(dateLine, venue)
+        if (!played) status.classList.add('text-blue-300')
 
-  const status = document.createElement('span')
-  status.className = `w-fit rounded-full px-2 py-1 text-xs font-bold ${played ? 'bg-slate-700 text-slate-200' : 'bg-blue-500/15 text-blue-300'}`
-  status.textContent = played ? 'Joué' : 'À venir'
+        const score = card.querySelector('.match-score')
 
-  const scoreArea = document.createElement('div')
-  scoreArea.className = 'rounded-xl border border-slate-700 bg-slate-900 p-4'
+        // show the score and the result colour
+        if (played && scored) {
+            const result = getResult(match)
 
-  if (scored && played) {
-    const result = RESULTS[getMatchResult(match)]
+            score.innerHTML = '<p class="text-3xl font-bold ' + result.color + '">' +
+                match.teamScore + ' - ' + match.opponentScore + '</p>' +
+                '<p class="mt-1 text-sm font-bold ' + result.color + '">' + result.label + '</p>'
+        } else {
+            const message = played ? 'Score à saisir' : 'Score disponible après le match'
+            score.innerHTML = '<p class="text-sm text-slate-400">' + message + '</p>'
+        }
 
-    const score = document.createElement('p')
-    score.className = `text-3xl font-bold ${result.text}`
-    score.textContent = `${match.teamScore} - ${match.opponentScore}`
+        const scoreButton = card.querySelector('.match-score-btn')
 
-    const resultLabel = document.createElement('span')
-    resultLabel.className = `mt-2 inline-block rounded-full px-2 py-1 text-xs font-bold ${result.badge}`
-    resultLabel.textContent = result.label
+        if (played) {
+            scoreButton.classList.remove('hidden')
+            scoreButton.textContent = scored ? 'Modifier le score' : 'Saisir le score'
+            scoreButton.addEventListener('click', function () {
+                openScoreModal(match)
+            })
+        }
 
-    scoreArea.append(score, resultLabel)
-  } else {
-    const pending = document.createElement('p')
-    pending.className = 'text-sm text-slate-400'
-    pending.textContent = played ? 'Score à saisir' : 'Score disponible après le match'
-    scoreArea.appendChild(pending)
-  }
+        card.querySelector('.match-edit').addEventListener('click', function () {
+            openMatchModal(match)
+        })
 
-  const actions = document.createElement('div')
-  actions.className = 'mt-auto flex flex-wrap gap-2'
+        card.querySelector('.match-delete').addEventListener('click', function () {
+            deleteMatch(match)
+        })
 
-  if (played) {
-    const scoreButton = document.createElement('button')
-    scoreButton.type = 'button'
-    scoreButton.dataset.action = 'score'
-    scoreButton.dataset.id = match.id
-    scoreButton.className = 'rounded-lg bg-green-700 px-3 py-1.5 text-sm font-bold text-white hover:bg-green-800'
-    scoreButton.textContent = scored ? 'Modifier le score' : 'Saisir le score'
-    scoreButton.setAttribute('aria-label', `${scoreButton.textContent} pour ${match.opponent}`)
-    actions.appendChild(scoreButton)
-  }
+        grid.appendChild(card)
+    })
 
-  const editButton = document.createElement('button')
-  editButton.type = 'button'
-  editButton.dataset.action = 'edit'
-  editButton.dataset.id = match.id
-  editButton.className = 'rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-blue-700'
-  editButton.textContent = 'Modifier'
-  editButton.setAttribute('aria-label', `Modifier le match contre ${match.opponent}`)
-
-  const deleteButton = document.createElement('button')
-  deleteButton.type = 'button'
-  deleteButton.dataset.action = 'delete'
-  deleteButton.dataset.id = match.id
-  deleteButton.className = 'rounded-lg bg-red-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-red-700'
-  deleteButton.textContent = 'Supprimer'
-  deleteButton.setAttribute('aria-label', `Supprimer le match contre ${match.opponent}`)
-
-  actions.append(editButton, deleteButton)
-  card.append(header, meta, status, scoreArea, actions)
-
-  return card
+    summary.textContent = filtered.length + ' match(s)'
 }
 
-const updateTabs = () => {
-  tabs.querySelectorAll('button[data-tab]').forEach((button) => {
-    const isActive = button.dataset.tab === activeTab
-    button.classList.toggle('bg-green-700', isActive)
-    button.classList.toggle('text-white', isActive)
-    button.classList.toggle('bg-slate-900', !isActive)
-    button.classList.toggle('text-slate-300', !isActive)
-    button.classList.toggle('hover:bg-slate-700', !isActive)
-    button.setAttribute('aria-selected', String(isActive))
-  })
+function updateTabs() {
+    tabs.querySelectorAll('button').forEach(function (button) {
+        if (button.dataset.tab === activeTab) {
+            button.classList.add('bg-green-700', 'text-white')
+            button.classList.remove('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700')
+        } else {
+            button.classList.remove('bg-green-700', 'text-white')
+            button.classList.add('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700')
+        }
+    })
 }
 
-const renderMatches = () => {
-  const filtered = getFilteredMatches()
-
-  grid.textContent = ''
-
-  if (filtered.length === 0) {
-    const empty = document.createElement('p')
-    empty.className = 'col-span-full rounded-xl border border-slate-700 bg-slate-800 p-8 text-center text-slate-400'
-    empty.textContent = 'Aucun match ne correspond à votre recherche.'
-    grid.appendChild(empty)
-  } else {
-    filtered.forEach((match) => grid.appendChild(createMatchCard(match)))
-  }
-
-  summary.textContent = `${filtered.length} ${filtered.length === 1 ? 'match' : 'matchs'}`
-}
-
-const updateMatchErrors = () => {
-  const errors = validateMatch(getMatchValues())
-  showFieldErrors(errors, matchFields)
-  return errors
-}
-
-const updateScoreErrors = () => {
-  const errors = validateScore(getScoreValues())
-  showFieldErrors(errors, scoreFields)
-  return errors
-}
-
-const resetMatchForm = () => {
-  editingId = null
-  matchForm.reset()
-  matchModalTitle.textContent = 'Ajouter un match'
-  showFieldErrors({}, matchFields)
-}
-
-const openMatchModal = (match = null) => {
-  matchForm.reset()
-  showFieldErrors({}, matchFields)
-  editingId = match ? match.id : null
-
-  if (match) {
-    matchModalTitle.textContent = 'Modifier le match'
-    opponentInput.value = match.opponent
-    dateInput.value = match.date
-    timeInput.value = match.time
-    venueInput.value = match.venue
-    const location = matchForm.querySelector(`input[name="location"][value="${match.location}"]`)
-    if (location) location.checked = true
-  } else {
+function openMatchModal(match) {
+    matchForm.reset()
+    showErrors({})
+    editingId = null
     matchModalTitle.textContent = 'Ajouter un match'
-  }
 
-  openModal(matchModal)
-  opponentInput.focus()
+    if (match) {
+        editingId = match.id
+        matchModalTitle.textContent = 'Modifier le match'
+        opponentInput.value = match.opponent
+        dateInput.value = match.date
+        timeInput.value = match.time
+        venueInput.value = match.venue
+
+        const location = matchForm.querySelector('input[name="location"][value="' + match.location + '"]')
+        if (location) location.checked = true
+    }
+
+    openModal(matchModal)
+    opponentInput.focus()
 }
 
-const resetScoreForm = () => {
-  scoringId = null
-  scoreForm.reset()
-  showFieldErrors({}, scoreFields)
+function closeMatchModal() {
+    closeModal(matchModal)
+    matchForm.reset()
+    showErrors({})
+    editingId = null
 }
 
-const openScoreModal = (match) => {
-  scoreForm.reset()
-  showFieldErrors({}, scoreFields)
-  scoringId = match.id
-  scoreModalTitle.textContent = hasScore(match) ? 'Modifier le score' : 'Saisir le score'
-  scoreMatchLabel.textContent = `Atlas FC - ${match.opponent}`
+function openScoreModal(match) {
+    scoreForm.reset()
+    showErrors({})
+    scoringId = match.id
+    scoreModalTitle.textContent = hasScore(match) ? 'Modifier le score' : 'Saisir le score'
+    scoreMatchLabel.textContent = 'Atlas FC - ' + match.opponent
 
-  if (hasScore(match)) {
-    teamScoreInput.value = match.teamScore
-    opponentScoreInput.value = match.opponentScore
-  }
+    if (hasScore(match)) {
+        teamScoreInput.value = match.teamScore
+        opponentScoreInput.value = match.opponentScore
+    }
 
-  openModal(scoreModal)
-  teamScoreInput.focus()
+    openModal(scoreModal)
+    teamScoreInput.focus()
 }
 
-const deleteMatch = (match) => {
-  if (!window.confirm(`Supprimer le match contre ${match.opponent} ?`)) return
-
-  matches = matches.filter((item) => item.id !== match.id)
-  saveMatches(matches)
-  renderMatches()
+function closeScoreModal() {
+    closeModal(scoreModal)
+    scoreForm.reset()
+    showErrors({})
+    scoringId = null
 }
 
-tabs.addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-tab]')
-  if (!button) return
+function deleteMatch(match) {
+    if (!confirm('Supprimer le match contre ' + match.opponent + ' ?')) return
 
-  activeTab = button.dataset.tab
-  updateTabs()
-  renderMatches()
-})
-
-searchInput.addEventListener('input', () => {
-  searchTerm = searchInput.value
-  renderMatches()
-})
-
-searchInput.form.addEventListener('submit', (event) => event.preventDefault())
-
-grid.addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-action]')
-  if (!button) return
-
-  const match = matches.find((item) => item.id === button.dataset.id)
-  if (!match) return
-
-  if (button.dataset.action === 'score') openScoreModal(match)
-  if (button.dataset.action === 'edit') openMatchModal(match)
-  if (button.dataset.action === 'delete') deleteMatch(match)
-})
-
-matchForm.addEventListener('input', updateMatchErrors)
-matchForm.addEventListener('change', updateMatchErrors)
-
-matchForm.addEventListener('submit', (event) => {
-  event.preventDefault()
-
-  const values = getMatchValues()
-  const errors = validateMatch(values)
-  showFieldErrors(errors, matchFields)
-
-  if (Object.keys(errors).length > 0) {
-    matchFields[Object.keys(errors)[0]].input.focus()
-    return
-  }
-
-  const matchData = {
-    opponent: values.opponent.trim(),
-    date: values.date,
-    time: values.time,
-    venue: values.venue.trim(),
-    location: values.location
-  }
-
-  if (editingId) {
-    const matchIsUpcoming = new Date(`${matchData.date}T${matchData.time}`).getTime() > Date.now()
-
-    matches = matches.map((match) => {
-      if (match.id !== editingId) return match
-      if (matchIsUpcoming) return { ...match, ...matchData, teamScore: null, opponentScore: null }
-      return { ...match, ...matchData }
+    matches = matches.filter(function (item) {
+        return item.id !== match.id
     })
-  } else {
-    matches = [{ id: String(Date.now()), ...matchData, teamScore: null, opponentScore: null }, ...matches]
-    activeTab = 'all'
-    searchTerm = ''
-    searchInput.value = ''
-    updateTabs()
-  }
 
-  saveMatches(matches)
-  closeModal(matchModal)
-  resetMatchForm()
-  renderMatches()
+    saveMatches(matches)
+    drawMatches()
+}
+
+// tabs and search
+tabs.querySelectorAll('button').forEach(function (button) {
+    button.addEventListener('click', function () {
+        activeTab = button.dataset.tab
+        updateTabs()
+        drawMatches()
+    })
 })
 
-scoreForm.addEventListener('input', updateScoreErrors)
-scoreForm.addEventListener('change', updateScoreErrors)
-
-scoreForm.addEventListener('submit', (event) => {
-  event.preventDefault()
-
-  const values = getScoreValues()
-  const errors = validateScore(values)
-  showFieldErrors(errors, scoreFields)
-
-  if (Object.keys(errors).length > 0) {
-    scoreFields[Object.keys(errors)[0]].input.focus()
-    return
-  }
-
-  matches = matches.map((match) =>
-    match.id === scoringId
-      ? { ...match, teamScore: Number(values.teamScore), opponentScore: Number(values.opponentScore) }
-      : match
-  )
-
-  saveMatches(matches)
-  closeModal(scoreModal)
-  resetScoreForm()
-  renderMatches()
+searchInput.addEventListener('input', function () {
+    search = searchInput.value
+    drawMatches()
 })
 
-openButton.addEventListener('click', () => openMatchModal())
-setupModal(matchModal, matchCloseButtons, resetMatchForm)
-setupModal(scoreModal, scoreCloseButtons, resetScoreForm)
+// match form
+matchForm.addEventListener('input', function () {
+    showErrors(checkMatch(getMatchValues()))
+})
+
+matchForm.addEventListener('change', function () {
+    showErrors(checkMatch(getMatchValues()))
+})
+
+matchForm.addEventListener('submit', function (event) {
+    event.preventDefault()
+
+    const values = getMatchValues()
+    const errors = checkMatch(values)
+    showErrors(errors)
+
+    if (Object.keys(errors).length > 0) return
+
+    const match = {
+        opponent: values.opponent.trim(),
+        date: values.date,
+        time: values.time,
+        venue: values.venue.trim(),
+        location: values.location
+    }
+
+    if (editingId) {
+        const isUpcoming = new Date(match.date + 'T' + match.time).getTime() > Date.now()
+
+        matches = matches.map(function (item) {
+            if (item.id !== editingId) return item
+
+            const updated = { ...item, ...match }
+
+            // an upcoming match cannot keep an old score
+            if (isUpcoming) {
+                updated.teamScore = null
+                updated.opponentScore = null
+            }
+
+            return updated
+        })
+    } else {
+        matches = [{ id: String(Date.now()), ...match, teamScore: null, opponentScore: null }, ...matches]
+        activeTab = 'all'
+        search = ''
+        searchInput.value = ''
+        updateTabs()
+    }
+
+    saveMatches(matches)
+    closeMatchModal()
+    drawMatches()
+})
+
+// score form
+scoreForm.addEventListener('input', function () {
+    showErrors(checkScore(getScoreValues()))
+})
+
+scoreForm.addEventListener('change', function () {
+    showErrors(checkScore(getScoreValues()))
+})
+
+scoreForm.addEventListener('submit', function (event) {
+    event.preventDefault()
+
+    const values = getScoreValues()
+    const errors = checkScore(values)
+    showErrors(errors)
+
+    if (Object.keys(errors).length > 0) return
+
+    matches = matches.map(function (match) {
+        if (match.id !== scoringId) return match
+
+        return {
+            ...match,
+            teamScore: Number(values.teamScore),
+            opponentScore: Number(values.opponentScore)
+        }
+    })
+
+    saveMatches(matches)
+    closeScoreModal()
+    drawMatches()
+})
+
+openButton.addEventListener('click', function () {
+    openMatchModal()
+})
+
+closeMatchButton.addEventListener('click', closeMatchModal)
+cancelMatchButton.addEventListener('click', closeMatchModal)
+closeScoreButton.addEventListener('click', closeScoreModal)
+cancelScoreButton.addEventListener('click', closeScoreModal)
 
 updateTabs()
-renderMatches()
+drawMatches()

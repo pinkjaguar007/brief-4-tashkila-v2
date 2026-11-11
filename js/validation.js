@@ -1,96 +1,116 @@
-import { POSITIONS } from './data.js'
+// name: letters, spaces, apostrophes and dashes
+const nameRegex = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{2,29}$/
 
-export const NAME_PATTERN = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{2,29}$/
-export const NUMBER_PATTERN = /^(?:[1-9]|[1-9][0-9])$/
-export const AGE_PATTERN = /^(?:1[89]|[2-3][0-9])$/
-export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-export const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/
-export const VENUE_PATTERN = /^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9' .,-]{2,59}$/
-export const SCORE_PATTERN = /^(?:[0-9]|[1-9][0-9])$/
+// number: 1 to 99
+const numberRegex = /^(?:[1-9]|[1-9][0-9])$/
 
-const isValidDate = (value) => {
-  if (!DATE_PATTERN.test(value)) return false
-  const [year, month, day] = value.split('-').map(Number)
-  const date = new Date(year, month - 1, day)
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+// age: 18 to 39
+const ageRegex = /^(?:1[89]|[2-3][0-9])$/
+
+// date: 2026-11-10
+const dateRegex = /^\d{4}-\d{2}-\d{2}$/
+
+// time: 18:30
+const timeRegex = /^(?:[01]\d|2[0-3]):[0-5]\d$/
+
+// venue: letters, numbers, spaces and a few punctuation marks
+const venueRegex = /^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9' .,-]{2,59}$/
+
+// score: 0 to 99
+const scoreRegex = /^(?:[0-9]|[1-9][0-9])$/
+
+function validDate(value) {
+    if (!dateRegex.test(value)) return false
+
+    const parts = value.split('-')
+    const year = Number(parts[0])
+    const month = Number(parts[1])
+    const day = Number(parts[2])
+    const date = new Date(year, month - 1, day)
+
+    return date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
 }
 
-export const validatePlayer = (values, players, editingId = null) => {
-  const errors = {}
-  const name = values.name.trim()
-  const number = values.number.trim()
-  const age = values.age.trim()
+export function checkPlayer(values, players, editingId) {
+    const errors = {}
 
-  if (!NAME_PATTERN.test(name)) {
-    errors.name = 'Le nom doit contenir entre 3 et 30 lettres.'
-  }
-
-  if (!NUMBER_PATTERN.test(number)) {
-    errors.number = 'Le numéro doit être compris entre 1 et 99.'
-  } else if (players.some((player) => player.id !== editingId && String(player.number) === number)) {
-    errors.number = 'Ce numéro est déjà utilisé par un autre joueur.'
-  }
-
-  if (!AGE_PATTERN.test(age)) {
-    errors.age = "L'âge doit être compris entre 18 et 39 ans."
-  }
-
-  if (!POSITIONS[values.position]) {
-    errors.position = 'Choisissez un poste pour le joueur.'
-  } else {
-    const goalkeepers = players.filter((player) => player.position === 'gardien' && player.id !== editingId)
-    if (values.position === 'gardien' && goalkeepers.length >= 2) {
-      errors.position = "L'effectif compte déjà deux gardiens."
+    if (!nameRegex.test(values.name.trim())) {
+        errors['player-name'] = 'Le nom doit contenir entre 3 et 30 lettres.'
     }
-  }
 
-  if (values.status !== 'fit' && values.status !== 'injured') {
-    errors.status = 'Choisissez un statut.'
-  }
+    if (!numberRegex.test(values.number)) {
+        errors['player-number'] = 'Le numéro doit être entre 1 et 99.'
+    } else {
+        const alreadyUsed = players.some(function (player) {
+            return player.id !== editingId && String(player.number) === String(values.number)
+        })
 
-  return errors
+        if (alreadyUsed) {
+            errors['player-number'] = 'Ce numéro est déjà utilisé.'
+        }
+    }
+
+    if (!ageRegex.test(values.age)) {
+        errors['player-age'] = "L'âge doit être entre 18 et 39 ans."
+    }
+
+    if (!values.position) {
+        errors['player-position'] = 'Choisis un poste.'
+    } else {
+        const goalkeepers = players.filter(function (player) {
+            return player.position === 'gardien' && player.id !== editingId
+        })
+
+        if (values.position === 'gardien' && goalkeepers.length >= 2) {
+            errors['player-position'] = "L'effectif compte déjà deux gardiens."
+        }
+    }
+
+    if (values.status !== 'fit' && values.status !== 'injured') {
+        errors['player-status'] = 'Choisis un statut.'
+    }
+
+    return errors
 }
 
-export const validateMatch = (values) => {
-  const errors = {}
-  const opponent = values.opponent.trim()
-  const venue = values.venue.trim()
+export function checkMatch(values) {
+    const errors = {}
 
-  if (!NAME_PATTERN.test(opponent)) {
-    errors.opponent = "Le nom de l'adversaire doit contenir entre 3 et 30 lettres."
-  }
+    if (!nameRegex.test(values.opponent.trim())) {
+        errors['match-opponent'] = "Le nom de l'adversaire doit contenir entre 3 et 30 lettres."
+    }
 
-  if (!isValidDate(values.date)) {
-    errors.date = 'Choisissez une date valide.'
-  }
+    if (!validDate(values.date)) {
+        errors['match-date'] = 'Choisis une date valide.'
+    }
 
-  if (!TIME_PATTERN.test(values.time)) {
-    errors.time = 'Choisissez une heure valide.'
-  }
+    if (!timeRegex.test(values.time)) {
+        errors['match-time'] = 'Choisis une heure valide.'
+    }
 
-  if (!VENUE_PATTERN.test(venue)) {
-    errors.venue = 'Le lieu doit contenir entre 3 et 60 caractères.'
-  }
+    if (!venueRegex.test(values.venue.trim())) {
+        errors['match-venue'] = 'Le lieu doit contenir entre 3 et 60 caractères.'
+    }
 
-  if (values.location !== 'home' && values.location !== 'away') {
-    errors.location = 'Choisissez domicile ou extérieur.'
-  }
+    if (values.location !== 'home' && values.location !== 'away') {
+        errors['match-location'] = 'Choisis domicile ou extérieur.'
+    }
 
-  return errors
+    return errors
 }
 
-export const validateScore = (values) => {
-  const errors = {}
-  const teamScore = String(values.teamScore).trim()
-  const opponentScore = String(values.opponentScore).trim()
+export function checkScore(values) {
+    const errors = {}
 
-  if (!SCORE_PATTERN.test(teamScore)) {
-    errors.teamScore = 'Saisissez un score entre 0 et 99.'
-  }
+    if (!scoreRegex.test(String(values.teamScore))) {
+        errors['team-score'] = 'Saisis un score entre 0 et 99.'
+    }
 
-  if (!SCORE_PATTERN.test(opponentScore)) {
-    errors.opponentScore = 'Saisissez un score entre 0 et 99.'
-  }
+    if (!scoreRegex.test(String(values.opponentScore))) {
+        errors['opponent-score'] = 'Saisis un score entre 0 et 99.'
+    }
 
-  return errors
+    return errors
 }
