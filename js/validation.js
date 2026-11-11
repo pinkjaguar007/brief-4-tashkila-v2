@@ -7,32 +7,6 @@ const numberRegex = /^(?:[1-9]|[1-9][0-9])$/
 // age: 18 to 39
 const ageRegex = /^(?:1[89]|[2-3][0-9])$/
 
-// date: 2026-11-10
-const dateRegex = /^\d{4}-\d{2}-\d{2}$/
-
-// time: 18:30
-const timeRegex = /^(?:[01]\d|2[0-3]):[0-5]\d$/
-
-// venue: letters, numbers, spaces and a few punctuation marks
-const venueRegex = /^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9' .,-]{2,59}$/
-
-// score: 0 to 99
-const scoreRegex = /^(?:[0-9]|[1-9][0-9])$/
-
-function validDate(value) {
-    if (!dateRegex.test(value)) return false
-
-    const parts = value.split('-')
-    const year = Number(parts[0])
-    const month = Number(parts[1])
-    const day = Number(parts[2])
-    const date = new Date(year, month - 1, day)
-
-    return date.getFullYear() === year &&
-        date.getMonth() === month - 1 &&
-        date.getDate() === day
-}
-
 export function checkPlayer(values, players, editingId) {
     const errors = {}
 
@@ -44,7 +18,7 @@ export function checkPlayer(values, players, editingId) {
         errors['player-number'] = 'Le numéro doit être entre 1 et 99.'
     } else {
         const alreadyUsed = players.some(function (player) {
-            return player.id !== editingId && String(player.number) === String(values.number)
+            return player.id !== editingId && player.number === Number(values.number)
         })
 
         if (alreadyUsed) {
@@ -75,6 +49,29 @@ export function checkPlayer(values, players, editingId) {
     return errors
 }
 
+// date: 2026-11-10
+const dateRegex = /^\d{4}-\d{2}-\d{2}$/
+
+// time: 18:30
+const timeRegex = /^(?:[01]\d|2[0-3]):[0-5]\d$/
+
+// venue: letters, numbers, spaces and a few punctuation marks
+const venueRegex = /^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9' .,-]{2,59}$/
+
+function validDate(value) {
+    if (!dateRegex.test(value)) return false
+
+    const parts = value.split('-')
+    const year = Number(parts[0])
+    const month = Number(parts[1])
+    const day = Number(parts[2])
+    const date = new Date(year, month - 1, day)
+
+    return date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+}
+
 export function checkMatch(values) {
     const errors = {}
 
@@ -100,6 +97,9 @@ export function checkMatch(values) {
 
     return errors
 }
+
+// score: 0 to 99
+const scoreRegex = /^(?:[0-9]|[1-9][0-9])$/
 
 export function checkScore(values) {
     const errors = {}

@@ -1,46 +1,145 @@
-import { POSITIONS, STATUSES, getPlayers, savePlayers } from './data.js'
+import { players, POSITIONS, STATUSES, savePlayers } from './data.js'
 import { checkPlayer } from './validation.js'
 import { openModal, closeModal, showErrors } from './ui.js'
 
-const PAGE_SIZE = 8
+const playersGrid = document.querySelector('#players-grid')
+const playerTemplate = document.querySelector('#player-template')
 
-const grid = document.querySelector('#players-grid')
-const summary = document.querySelector('#players-summary')
+const pageSize = 8
+let page = 1
+let positionFilter = 'all'
+
+function drawPlayers() {
+    const term = searchInput.value.toLowerCase()
+
+    const filtered = players.filter(function (player) {
+        const sameName = player.name.toLowerCase().includes(term)
+        const samePosition = positionFilter === 'all' || player.position === positionFilter
+        return sameName && samePosition
+    })
+
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize))
+
+    if (page > pages) page = pages
+
+    const start = (page - 1) * pageSize
+    const visible = filtered.slice(start, start + pageSize)
+
+    playersGrid.innerHTML = ''
+
+    if (visible.length === 0) {
+        playersGrid.innerHTML = '<p class="col-span-full rounded-xl border border-slate-700 bg-slate-800 p-6 text-center text-slate-400">Aucun joueur trouvé.</p>'
+    }
+
+    visible.forEach(function (player) {
+        const card = playerTemplate.content.firstElementChild.cloneNode(true)
+        const position = POSITIONS[player.position]
+        const status = STATUSES[player.status]
+
+        const number = card.querySelector('.player-number')
+        number.textContent = player.number
+        number.classList.add(position.text)
+
+        card.querySelector('.player-name').textContent = player.name
+        card.querySelector('.player-meta').textContent = position.label + ' · ' + player.age + ' ans'
+        card.classList.add(position.border)
+
+        const statusElement = card.querySelector('.player-status')
+        statusElement.textContent = status.label
+        statusElement.classList.add(status.color)
+
+        if (player.captain) {
+            card.querySelector('.captain-badge').classList.remove('hidden')
+        }
+
+        card.querySelector('.player-captain').addEventListener('click', function () {
+            players.forEach(function (item) {
+                item.captain = item.id === player.id
+            })
+
+            savePlayers()
+            drawPlayers()
+        })
+
+        card.querySelector('.player-edit').addEventListener('click', function () {
+            openPlayerModal(player)
+        })
+
+        card.querySelector('.player-delete').addEventListener('click', function () {
+            if (!confirm('Supprimer ' + player.name + ' ?')) return
+
+            const index = players.findIndex(function (item) {
+                return item.id === player.id
+            })
+
+            players.splice(index, 1)
+            savePlayers()
+            drawPlayers()
+        })
+
+        playersGrid.appendChild(card)
+    })
+
+    document.querySelector('#players-summary').textContent = filtered.length + ' joueur(s)'
+    document.querySelector('#page-label').textContent = 'Page ' + page + ' / ' + pages
+    document.querySelector('#prev-page').disabled = page === 1
+    document.querySelector('#next-page').disabled = page === pages
+}
+
+// search
 const searchInput = document.querySelector('#player-search')
-const filters = document.querySelector('#position-filters')
+
+searchInput.addEventListener('input', function () {
+    page = 1
+    drawPlayers()
+})
+
+// position filters
+const filterButtons = document.querySelectorAll('#position-filters button')
+
+filterButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+        positionFilter = button.dataset.position
+        page = 1
+
+        filterButtons.forEach(function (item) {
+            item.classList.remove('bg-green-700', 'text-white')
+            item.classList.add('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700')
+        })
+
+        button.classList.remove('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700')
+        button.classList.add('bg-green-700', 'text-white')
+
+        drawPlayers()
+    })
+})
+
+// pagination
 const prevButton = document.querySelector('#prev-page')
 const nextButton = document.querySelector('#next-page')
-const pageLabel = document.querySelector('#page-label')
 
-const modal = document.querySelector('#player-modal')
-const form = document.querySelector('#player-form')
+prevButton.addEventListener('click', function () {
+    page = page - 1
+    drawPlayers()
+})
+
+nextButton.addEventListener('click', function () {
+    page = page + 1
+    drawPlayers()
+})
+
+// add / edit player
+const playerModal = document.querySelector('#player-modal')
+const playerForm = document.querySelector('#player-form')
 const modalTitle = document.querySelector('#player-modal-title')
-const openButton = document.querySelector('#open-player-modal')
-const closeButton = document.querySelector('#close-player-modal')
-const cancelButton = document.querySelector('#cancel-player')
 const nameInput = document.querySelector('#player-name')
 const numberInput = document.querySelector('#player-number')
 const ageInput = document.querySelector('#player-age')
 const statusInput = document.querySelector('#player-status')
 const positionButtons = document.querySelectorAll('.position-button')
-const template = document.querySelector('#player-template')
 
-let players = getPlayers()
-let search = ''
-let positionFilter = 'all'
-let page = 1
 let editingId = null
 let selectedPosition = ''
-
-function getFilteredPlayers() {
-    const term = search.trim().toLowerCase()
-
-    return players.filter(function (player) {
-        const sameName = player.name.toLowerCase().includes(term)
-        const samePosition = positionFilter === 'all' || player.position === positionFilter
-        return sameName && samePosition
-    })
-}
 
 function getPlayerValues() {
     return {
@@ -52,77 +151,7 @@ function getPlayerValues() {
     }
 }
 
-function drawPlayers() {
-    const filtered = getFilteredPlayers()
-    const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-
-    if (page > pages) page = pages
-
-    const start = (page - 1) * PAGE_SIZE
-    const visible = filtered.slice(start, start + PAGE_SIZE)
-
-    grid.innerHTML = ''
-
-    if (visible.length === 0) {
-        grid.innerHTML = '<p class="col-span-full rounded-xl border border-slate-700 bg-slate-800 p-6 text-center text-slate-400">Aucun joueur trouvé.</p>'
-    } else {
-        visible.forEach(function (player) {
-            const card = template.content.firstElementChild.cloneNode(true)
-            const position = POSITIONS[player.position]
-            const status = STATUSES[player.status]
-
-            const number = card.querySelector('.player-number')
-            number.textContent = player.number
-            number.classList.add(position.text)
-
-            card.querySelector('.player-name').textContent = player.name
-            card.querySelector('.player-meta').textContent = position.label + ' · ' + player.age + ' ans'
-            card.classList.add(position.border)
-
-            const statusElement = card.querySelector('.player-status')
-            statusElement.textContent = status.label
-            statusElement.classList.add(status.color)
-
-            if (player.captain) {
-                card.querySelector('.captain-badge').classList.remove('hidden')
-            }
-
-            // click on the card buttons
-            card.querySelector('.player-captain').addEventListener('click', function () {
-                setCaptain(player.id)
-            })
-
-            card.querySelector('.player-edit').addEventListener('click', function () {
-                openPlayerModal(player)
-            })
-
-            card.querySelector('.player-delete').addEventListener('click', function () {
-                deletePlayer(player)
-            })
-
-            grid.appendChild(card)
-        })
-    }
-
-    summary.textContent = filtered.length + ' joueur(s)'
-    pageLabel.textContent = 'Page ' + page + ' / ' + pages
-    prevButton.disabled = page === 1
-    nextButton.disabled = page === pages
-}
-
-function updateFilters() {
-    filters.querySelectorAll('button').forEach(function (button) {
-        if (button.dataset.position === positionFilter) {
-            button.classList.add('bg-green-700', 'text-white')
-            button.classList.remove('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700')
-        } else {
-            button.classList.remove('bg-green-700', 'text-white')
-            button.classList.add('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700')
-        }
-    })
-}
-
-function updatePositionButtons() {
+function paintPositions() {
     positionButtons.forEach(function (button) {
         if (button.dataset.position === selectedPosition) {
             button.classList.add('ring-2', 'ring-green-500')
@@ -133,7 +162,7 @@ function updatePositionButtons() {
 }
 
 function openPlayerModal(player) {
-    form.reset()
+    playerForm.reset()
     showErrors({})
     editingId = null
     selectedPosition = ''
@@ -149,84 +178,33 @@ function openPlayerModal(player) {
         statusInput.value = player.status
     }
 
-    updatePositionButtons()
-    openModal(modal)
-    nameInput.focus()
+    paintPositions()
+    openModal(playerModal)
 }
 
 function closePlayerModal() {
-    closeModal(modal)
-    form.reset()
+    closeModal(playerModal)
+    playerForm.reset()
     showErrors({})
     editingId = null
     selectedPosition = ''
-    updatePositionButtons()
+    paintPositions()
 }
 
-function setCaptain(id) {
-    players = players.map(function (player) {
-        return { ...player, captain: player.id === id }
-    })
-
-    savePlayers(players)
-    drawPlayers()
-}
-
-function deletePlayer(player) {
-    if (!confirm('Supprimer ' + player.name + ' ?')) return
-
-    players = players.filter(function (item) {
-        return item.id !== player.id
-    })
-
-    savePlayers(players)
-    drawPlayers()
-}
-
-// search and filters
-searchInput.addEventListener('input', function () {
-    search = searchInput.value
-    page = 1
-    drawPlayers()
-})
-
-filters.querySelectorAll('button').forEach(function (button) {
-    button.addEventListener('click', function () {
-        positionFilter = button.dataset.position
-        page = 1
-        updateFilters()
-        drawPlayers()
-    })
-})
-
-prevButton.addEventListener('click', function () {
-    page = page - 1
-    drawPlayers()
-})
-
-nextButton.addEventListener('click', function () {
-    page = page + 1
-    drawPlayers()
-})
-
-// choose the position in the modal
+// choose the position
 positionButtons.forEach(function (button) {
     button.addEventListener('click', function () {
         selectedPosition = button.dataset.position
-        updatePositionButtons()
+        paintPositions()
         showErrors(checkPlayer(getPlayerValues(), players, editingId))
     })
 })
 
-form.addEventListener('input', function () {
+playerForm.addEventListener('input', function () {
     showErrors(checkPlayer(getPlayerValues(), players, editingId))
 })
 
-form.addEventListener('change', function () {
-    showErrors(checkPlayer(getPlayerValues(), players, editingId))
-})
-
-form.addEventListener('submit', function (event) {
+playerForm.addEventListener('submit', function (event) {
     event.preventDefault()
 
     const values = getPlayerValues()
@@ -235,35 +213,41 @@ form.addEventListener('submit', function (event) {
 
     if (Object.keys(errors).length > 0) return
 
-    const player = {
-        name: values.name.trim(),
-        number: Number(values.number),
-        age: Number(values.age),
-        position: values.position,
-        status: values.status
-    }
-
     if (editingId) {
-        players = players.map(function (item) {
-            if (item.id === editingId) return { ...item, ...player }
-            return item
+        const index = players.findIndex(function (player) {
+            return player.id === editingId
         })
+
+        players[index].name = values.name.trim()
+        players[index].number = Number(values.number)
+        players[index].age = Number(values.age)
+        players[index].position = values.position
+        players[index].status = values.status
     } else {
-        players = [{ id: String(Date.now()), ...player, captain: false, slot: '' }, ...players]
+        players.unshift({
+            id: Date.now(),
+            name: values.name.trim(),
+            number: Number(values.number),
+            age: Number(values.age),
+            position: values.position,
+            status: values.status,
+            captain: false,
+            slot: ''
+        })
+
         page = 1
     }
 
-    savePlayers(players)
+    savePlayers()
     closePlayerModal()
     drawPlayers()
 })
 
-openButton.addEventListener('click', function () {
+document.querySelector('#open-player-modal').addEventListener('click', function () {
     openPlayerModal()
 })
 
-closeButton.addEventListener('click', closePlayerModal)
-cancelButton.addEventListener('click', closePlayerModal)
+document.querySelector('#close-player-modal').addEventListener('click', closePlayerModal)
+document.querySelector('#cancel-player').addEventListener('click', closePlayerModal)
 
-updateFilters()
 drawPlayers()

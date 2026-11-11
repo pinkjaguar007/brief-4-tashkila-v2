@@ -1,89 +1,24 @@
-import { getMatches, saveMatches } from './data.js'
+import { matches, saveMatches } from './data.js'
 import { checkMatch, checkScore } from './validation.js'
 import { openModal, closeModal, showErrors, formatDate } from './ui.js'
 
-const grid = document.querySelector('#matches-grid')
-const summary = document.querySelector('#matches-summary')
-const tabs = document.querySelector('#match-tabs')
-const searchInput = document.querySelector('#match-search')
-const openButton = document.querySelector('#open-match-modal')
-const template = document.querySelector('#match-template')
+const matchesGrid = document.querySelector('#matches-grid')
+const matchTemplate = document.querySelector('#match-template')
 
-const matchModal = document.querySelector('#match-modal')
-const matchForm = document.querySelector('#match-form')
-const matchModalTitle = document.querySelector('#match-modal-title')
-const closeMatchButton = document.querySelector('#close-match-modal')
-const cancelMatchButton = document.querySelector('#cancel-match')
-const opponentInput = document.querySelector('#match-opponent')
-const dateInput = document.querySelector('#match-date')
-const timeInput = document.querySelector('#match-time')
-const venueInput = document.querySelector('#match-venue')
-
-const scoreModal = document.querySelector('#score-modal')
-const scoreForm = document.querySelector('#score-form')
-const scoreModalTitle = document.querySelector('#score-modal-title')
-const scoreMatchLabel = document.querySelector('#score-match-label')
-const closeScoreButton = document.querySelector('#close-score-modal')
-const cancelScoreButton = document.querySelector('#cancel-score')
-const teamScoreInput = document.querySelector('#team-score')
-const opponentScoreInput = document.querySelector('#opponent-score')
-
-let matches = getMatches()
 let activeTab = 'all'
-let search = ''
-let editingId = null
-let scoringId = null
-
-function getMatchDate(match) {
-    return new Date(match.date + 'T' + match.time)
-}
 
 function isPlayed(match) {
-    return getMatchDate(match).getTime() <= Date.now()
+    return new Date(match.date + 'T' + match.time).getTime() <= Date.now()
 }
 
 function hasScore(match) {
     return typeof match.teamScore === 'number' && typeof match.opponentScore === 'number'
 }
 
-function getResult(match) {
-    if (match.teamScore > match.opponentScore) {
-        return { label: 'Victoire', color: 'text-green-400' }
-    }
+function drawMatches() {
+    const term = searchInput.value.toLowerCase()
 
-    if (match.teamScore < match.opponentScore) {
-        return { label: 'Défaite', color: 'text-red-400' }
-    }
-
-    return { label: 'Nul', color: 'text-slate-300' }
-}
-
-function getLocationValue() {
-    const checked = document.querySelector('input[name="location"]:checked')
-    return checked ? checked.value : ''
-}
-
-function getMatchValues() {
-    return {
-        opponent: opponentInput.value,
-        date: dateInput.value,
-        time: timeInput.value,
-        venue: venueInput.value,
-        location: getLocationValue()
-    }
-}
-
-function getScoreValues() {
-    return {
-        teamScore: teamScoreInput.value,
-        opponentScore: opponentScoreInput.value
-    }
-}
-
-function getFilteredMatches() {
-    const term = search.trim().toLowerCase()
-
-    return matches.filter(function (match) {
+    const filtered = matches.filter(function (match) {
         const played = isPlayed(match)
 
         const sameTab = activeTab === 'all' ||
@@ -93,24 +28,22 @@ function getFilteredMatches() {
         const sameOpponent = match.opponent.toLowerCase().includes(term)
 
         return sameTab && sameOpponent
-    }).sort(function (first, second) {
-        return getMatchDate(first) - getMatchDate(second)
     })
-}
 
-function drawMatches() {
-    const filtered = getFilteredMatches()
+    filtered.sort(function (first, second) {
+        return new Date(first.date + 'T' + first.time) - new Date(second.date + 'T' + second.time)
+    })
 
-    grid.innerHTML = ''
+    matchesGrid.innerHTML = ''
 
     if (filtered.length === 0) {
-        grid.innerHTML = '<p class="col-span-full rounded-xl border border-slate-700 bg-slate-800 p-6 text-center text-slate-400">Aucun match trouvé.</p>'
-        summary.textContent = '0 match'
+        matchesGrid.innerHTML = '<p class="col-span-full rounded-xl border border-slate-700 bg-slate-800 p-6 text-center text-slate-400">Aucun match trouvé.</p>'
+        document.querySelector('#matches-summary').textContent = '0 match'
         return
     }
 
     filtered.forEach(function (match) {
-        const card = template.content.firstElementChild.cloneNode(true)
+        const card = matchTemplate.content.firstElementChild.cloneNode(true)
         const played = isPlayed(match)
         const scored = hasScore(match)
 
@@ -138,11 +71,22 @@ function drawMatches() {
 
         // show the score and the result colour
         if (played && scored) {
-            const result = getResult(match)
+            let color = 'text-slate-300'
+            let result = 'Nul'
 
-            score.innerHTML = '<p class="text-3xl font-bold ' + result.color + '">' +
+            if (match.teamScore > match.opponentScore) {
+                color = 'text-green-400'
+                result = 'Victoire'
+            }
+
+            if (match.teamScore < match.opponentScore) {
+                color = 'text-red-400'
+                result = 'Défaite'
+            }
+
+            score.innerHTML = '<p class="text-3xl font-bold ' + color + '">' +
                 match.teamScore + ' - ' + match.opponentScore + '</p>' +
-                '<p class="mt-1 text-sm font-bold ' + result.color + '">' + result.label + '</p>'
+                '<p class="mt-1 text-sm font-bold ' + color + '">' + result + '</p>'
         } else {
             const message = played ? 'Score à saisir' : 'Score disponible après le match'
             score.innerHTML = '<p class="text-sm text-slate-400">' + message + '</p>'
@@ -163,16 +107,27 @@ function drawMatches() {
         })
 
         card.querySelector('.match-delete').addEventListener('click', function () {
-            deleteMatch(match)
+            if (!confirm('Supprimer le match contre ' + match.opponent + ' ?')) return
+
+            const index = matches.findIndex(function (item) {
+                return item.id === match.id
+            })
+
+            matches.splice(index, 1)
+            saveMatches()
+            drawMatches()
         })
 
-        grid.appendChild(card)
+        matchesGrid.appendChild(card)
     })
 
-    summary.textContent = filtered.length + ' match(s)'
+    document.querySelector('#matches-summary').textContent = filtered.length + ' match(s)'
 }
 
-function updateTabs() {
+// tabs
+const tabs = document.querySelector('#match-tabs')
+
+function paintTabs() {
     tabs.querySelectorAll('button').forEach(function (button) {
         if (button.dataset.tab === activeTab) {
             button.classList.add('bg-green-700', 'text-white')
@@ -182,6 +137,44 @@ function updateTabs() {
             button.classList.add('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700')
         }
     })
+}
+
+tabs.querySelectorAll('button').forEach(function (button) {
+    button.addEventListener('click', function () {
+        activeTab = button.dataset.tab
+        paintTabs()
+        drawMatches()
+    })
+})
+
+// search
+const searchInput = document.querySelector('#match-search')
+
+searchInput.addEventListener('input', function () {
+    drawMatches()
+})
+
+// add / edit match
+const matchModal = document.querySelector('#match-modal')
+const matchForm = document.querySelector('#match-form')
+const matchModalTitle = document.querySelector('#match-modal-title')
+const opponentInput = document.querySelector('#match-opponent')
+const dateInput = document.querySelector('#match-date')
+const timeInput = document.querySelector('#match-time')
+const venueInput = document.querySelector('#match-venue')
+
+let editingId = null
+
+function getMatchValues() {
+    const location = document.querySelector('input[name="location"]:checked')
+
+    return {
+        opponent: opponentInput.value,
+        date: dateInput.value,
+        time: timeInput.value,
+        venue: venueInput.value,
+        location: location ? location.value : ''
+    }
 }
 
 function openMatchModal(match) {
@@ -203,7 +196,6 @@ function openMatchModal(match) {
     }
 
     openModal(matchModal)
-    opponentInput.focus()
 }
 
 function closeMatchModal() {
@@ -211,6 +203,81 @@ function closeMatchModal() {
     matchForm.reset()
     showErrors({})
     editingId = null
+}
+
+matchForm.addEventListener('input', function () {
+    showErrors(checkMatch(getMatchValues()))
+})
+
+matchForm.addEventListener('submit', function (event) {
+    event.preventDefault()
+
+    const values = getMatchValues()
+    const errors = checkMatch(values)
+    showErrors(errors)
+
+    if (Object.keys(errors).length > 0) return
+
+    if (editingId) {
+        const index = matches.findIndex(function (match) {
+            return match.id === editingId
+        })
+
+        matches[index].opponent = values.opponent.trim()
+        matches[index].date = values.date
+        matches[index].time = values.time
+        matches[index].venue = values.venue.trim()
+        matches[index].location = values.location
+
+        // a future match cannot keep an old score
+        if (new Date(values.date + 'T' + values.time).getTime() > Date.now()) {
+            matches[index].teamScore = null
+            matches[index].opponentScore = null
+        }
+    } else {
+        matches.unshift({
+            id: Date.now(),
+            opponent: values.opponent.trim(),
+            date: values.date,
+            time: values.time,
+            venue: values.venue.trim(),
+            location: values.location,
+            teamScore: null,
+            opponentScore: null
+        })
+
+        activeTab = 'all'
+        searchInput.value = ''
+        paintTabs()
+    }
+
+    saveMatches()
+    closeMatchModal()
+    drawMatches()
+})
+
+document.querySelector('#open-match-modal').addEventListener('click', function () {
+    openMatchModal()
+})
+
+document.querySelector('#close-match-modal').addEventListener('click', closeMatchModal)
+document.querySelector('#cancel-match').addEventListener('click', closeMatchModal)
+
+// score
+const scoreModal = document.querySelector('#score-modal')
+const scoreForm = document.querySelector('#score-form')
+const scoreModalTitle = document.querySelector('#score-modal-title')
+const scoreMatchLabel = document.querySelector('#score-match-label')
+const teamScoreInput = document.querySelector('#team-score')
+const opponentScoreInput = document.querySelector('#opponent-score')
+
+let scoringId = null
+
+function getScoreValues() {
+    return {
+        teamScore: teamScoreInput.value,
+        opponentScore: opponentScoreInput.value
+    }
 }
 
 function openScoreModal(match) {
@@ -226,7 +293,6 @@ function openScoreModal(match) {
     }
 
     openModal(scoreModal)
-    teamScoreInput.focus()
 }
 
 function closeScoreModal() {
@@ -236,92 +302,7 @@ function closeScoreModal() {
     scoringId = null
 }
 
-function deleteMatch(match) {
-    if (!confirm('Supprimer le match contre ' + match.opponent + ' ?')) return
-
-    matches = matches.filter(function (item) {
-        return item.id !== match.id
-    })
-
-    saveMatches(matches)
-    drawMatches()
-}
-
-// tabs and search
-tabs.querySelectorAll('button').forEach(function (button) {
-    button.addEventListener('click', function () {
-        activeTab = button.dataset.tab
-        updateTabs()
-        drawMatches()
-    })
-})
-
-searchInput.addEventListener('input', function () {
-    search = searchInput.value
-    drawMatches()
-})
-
-// match form
-matchForm.addEventListener('input', function () {
-    showErrors(checkMatch(getMatchValues()))
-})
-
-matchForm.addEventListener('change', function () {
-    showErrors(checkMatch(getMatchValues()))
-})
-
-matchForm.addEventListener('submit', function (event) {
-    event.preventDefault()
-
-    const values = getMatchValues()
-    const errors = checkMatch(values)
-    showErrors(errors)
-
-    if (Object.keys(errors).length > 0) return
-
-    const match = {
-        opponent: values.opponent.trim(),
-        date: values.date,
-        time: values.time,
-        venue: values.venue.trim(),
-        location: values.location
-    }
-
-    if (editingId) {
-        const isUpcoming = new Date(match.date + 'T' + match.time).getTime() > Date.now()
-
-        matches = matches.map(function (item) {
-            if (item.id !== editingId) return item
-
-            const updated = { ...item, ...match }
-
-            // an upcoming match cannot keep an old score
-            if (isUpcoming) {
-                updated.teamScore = null
-                updated.opponentScore = null
-            }
-
-            return updated
-        })
-    } else {
-        matches = [{ id: String(Date.now()), ...match, teamScore: null, opponentScore: null }, ...matches]
-        activeTab = 'all'
-        search = ''
-        searchInput.value = ''
-        updateTabs()
-    }
-
-    saveMatches(matches)
-    closeMatchModal()
-    drawMatches()
-})
-
-// score form
 scoreForm.addEventListener('input', function () {
-    showErrors(checkScore(getScoreValues()))
-})
-
-scoreForm.addEventListener('change', function () {
     showErrors(checkScore(getScoreValues()))
 })
 
@@ -334,29 +315,20 @@ scoreForm.addEventListener('submit', function (event) {
 
     if (Object.keys(errors).length > 0) return
 
-    matches = matches.map(function (match) {
-        if (match.id !== scoringId) return match
-
-        return {
-            ...match,
-            teamScore: Number(values.teamScore),
-            opponentScore: Number(values.opponentScore)
-        }
+    const index = matches.findIndex(function (match) {
+        return match.id === scoringId
     })
 
-    saveMatches(matches)
+    matches[index].teamScore = Number(values.teamScore)
+    matches[index].opponentScore = Number(values.opponentScore)
+
+    saveMatches()
     closeScoreModal()
     drawMatches()
 })
 
-openButton.addEventListener('click', function () {
-    openMatchModal()
-})
+document.querySelector('#close-score-modal').addEventListener('click', closeScoreModal)
+document.querySelector('#cancel-score').addEventListener('click', closeScoreModal)
 
-closeMatchButton.addEventListener('click', closeMatchModal)
-cancelMatchButton.addEventListener('click', closeMatchModal)
-closeScoreButton.addEventListener('click', closeScoreModal)
-cancelScoreButton.addEventListener('click', closeScoreModal)
-
-updateTabs()
+paintTabs()
 drawMatches()

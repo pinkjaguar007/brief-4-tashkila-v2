@@ -10,7 +10,7 @@ export const STATUSES = {
     injured: { label: 'Blessé', color: 'text-red-400' }
 }
 
-const seedPlayers = [
+const startPlayers = [
     { id: 'p1', name: 'Yassine El Amrani', number: 1, position: 'gardien', age: 29, status: 'fit', captain: true, slot: '' },
     { id: 'p2', name: 'Mehdi Bouzidi', number: 12, position: 'gardien', age: 24, status: 'fit', captain: false, slot: '' },
     { id: 'p3', name: 'Anas Berrada', number: 2, position: 'defenseur', age: 26, status: 'fit', captain: false, slot: '' },
@@ -27,6 +27,7 @@ const seedPlayers = [
     { id: 'p14', name: 'Nabil Sefrioui', number: 14, position: 'milieu', age: 33, status: 'fit', captain: false, slot: '' }
 ]
 
+// make a date like 2026-11-10, some days from today
 function dateFromToday(days) {
     const date = new Date()
     date.setDate(date.getDate() + days)
@@ -35,10 +36,10 @@ function dateFromToday(days) {
     const month = String(date.getMonth() + 1).padStart(2, '0')
     const day = String(date.getDate()).padStart(2, '0')
 
-    return `${year}-${month}-${day}`
+    return year + '-' + month + '-' + day
 }
 
-const seedMatches = [
+const startMatches = [
     { id: 'm1', opponent: 'Raja Casablanca', date: dateFromToday(-12), time: '18:00', venue: 'Complexe Mohammed V', location: 'away', teamScore: 2, opponentScore: 1 },
     { id: 'm2', opponent: 'FAR Rabat', date: dateFromToday(-5), time: '16:30', venue: 'Stade Atlas', location: 'home', teamScore: 1, opponentScore: 1 },
     { id: 'm3', opponent: 'Wydad AC', date: dateFromToday(-2), time: '20:00', venue: 'Stade Adrar', location: 'away', teamScore: 0, opponentScore: 2 },
@@ -47,34 +48,23 @@ const seedMatches = [
     { id: 'm6', opponent: 'Hassania Agadir', date: dateFromToday(10), time: '15:00', venue: 'Stade Adrar', location: 'away', teamScore: null, opponentScore: null }
 ]
 
-// load the players from localStorage, or save the seed the first time
-export function getPlayers() {
-    const saved = localStorage.getItem('playersdata')
+// read the data from localStorage, or start with the examples
+export const players = JSON.parse(localStorage.getItem("playersdata")) || startPlayers
+export const matches = JSON.parse(localStorage.getItem("matchesdata")) || startMatches
 
-    if (!saved) {
-        localStorage.setItem('playersdata', JSON.stringify(seedPlayers))
-        return [...seedPlayers]
-    }
-
-    return JSON.parse(saved)
+export function savePlayers() {
+    localStorage.setItem("playersdata", JSON.stringify(players))
 }
 
-export function savePlayers(players) {
-    localStorage.setItem('playersdata', JSON.stringify(players))
+export function saveMatches() {
+    localStorage.setItem("matchesdata", JSON.stringify(matches))
 }
 
-// same thing for the matches
-export function getMatches() {
-    const saved = localStorage.getItem('matchesdata')
-
-    if (!saved) {
-        localStorage.setItem('matchesdata', JSON.stringify(seedMatches))
-        return [...seedMatches]
-    }
-
-    return JSON.parse(saved)
+// save the examples the first time
+if (!localStorage.getItem("playersdata")) {
+    savePlayers()
 }
 
-export function saveMatches(matches) {
-    localStorage.setItem('matchesdata', JSON.stringify(matches))
+if (!localStorage.getItem("matchesdata")) {
+    saveMatches()
 }

@@ -1,26 +1,19 @@
-import { POSITIONS, STATUSES, getPlayers, savePlayers } from './data.js'
+import { players, POSITIONS, savePlayers } from './data.js'
 
 const availablePlayers = document.querySelector('#available-players')
 const squadCount = document.querySelector('#squad-count')
 const pitchHint = document.querySelector('#pitch-hint')
 const slots = document.querySelectorAll('[data-slot]')
-const template = document.querySelector('#squad-template')
+const squadTemplate = document.querySelector('#squad-template')
 
-let players = getPlayers()
 let selectedId = null
-
-function getSelectedPlayer() {
-    return players.find(function (player) {
-        return player.id === selectedId
-    })
-}
 
 function drawSquad() {
     availablePlayers.innerHTML = ''
     squadCount.textContent = players.length + ' joueur(s)'
 
     players.forEach(function (player) {
-        const button = template.content.firstElementChild.cloneNode(true)
+        const button = squadTemplate.content.firstElementChild.cloneNode(true)
         const position = POSITIONS[player.position]
 
         const number = button.querySelector('.squad-number')
@@ -32,13 +25,13 @@ function drawSquad() {
 
         if (player.status === 'injured') {
             const status = button.querySelector('.squad-status')
-            status.textContent = STATUSES[player.status].label
+            status.textContent = 'Blessé'
             status.classList.add('text-red-400')
         }
 
         if (player.id === selectedId) {
-            button.classList.remove('border-slate-700', 'bg-slate-900')
-            button.classList.add('border-green-500', 'bg-slate-700')
+            button.classList.replace('border-slate-700', 'border-green-500')
+            button.classList.replace('bg-slate-900', 'bg-slate-700')
         }
 
         button.addEventListener('click', function () {
@@ -75,36 +68,29 @@ function drawField() {
 slots.forEach(function (slot) {
     slot.addEventListener('click', function () {
         const slotName = slot.dataset.slot
-        const player = getSelectedPlayer()
-        const occupant = players.find(function (item) {
-            return item.slot === slotName
+        const selected = players.find(function (player) {
+            return player.id === selectedId
+        })
+        const occupant = players.find(function (player) {
+            return player.slot === slotName
         })
 
-        if (player) {
-            if (player.slot === slotName) {
-                players = players.map(function (item) {
-                    if (item.id === player.id) return { ...item, slot: '' }
-                    return item
-                })
+        if (selected) {
+            if (selected.slot === slotName) {
+                selected.slot = ''
             } else {
-                players = players.map(function (item) {
-                    if (item.id === player.id) return { ...item, slot: slotName }
-                    if (item.slot === slotName) return { ...item, slot: '' }
-                    return item
-                })
+                if (occupant) occupant.slot = ''
+                selected.slot = slotName
             }
 
             selectedId = null
         } else if (occupant) {
-            players = players.map(function (item) {
-                if (item.id === occupant.id) return { ...item, slot: '' }
-                return item
-            })
+            occupant.slot = ''
         } else {
             return
         }
 
-        savePlayers(players)
+        savePlayers()
         drawSquad()
         drawField()
     })
