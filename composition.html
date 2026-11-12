@@ -17,7 +17,10 @@
         <div class="flex min-h-16 flex-wrap items-center justify-between gap-4 px-5 py-2">
             <a href="index.html" class="flex items-center gap-2">
                 <img src="img/logo.png.png" width="40" height="40" alt="">
-                <h1 class="text-[30px]">TACHKILA</h1>
+                <div>
+                    <h1 class="text-[30px] leading-none">TACHKILA</h1>
+                    <p class="text-xs text-slate-400">ATLAS FC</p>
+                </div>
             </a>
 
             <nav>
@@ -51,166 +54,169 @@
 
             <p class="mt-4 text-sm text-slate-400">
                 Clique sur un joueur puis sur une position du terrain. Clique encore sur la case pour retirer le joueur.
+                Un joueur ne peut occuper qu'un poste de son rôle, et les joueurs blessés ne peuvent pas jouer.
             </p>
 
             <div id="available-players" class="mt-4 flex flex-col gap-3"></div>
         </aside>
 
         <div class="flex w-full flex-col items-center justify-center p-5 md:w-[70%]">
-            <div class="field-grid">
+            <div class="w-full overflow-x-auto">
+                <div class="field-grid">
 
-                <button type="button" class="field gb" data-slot="gb">
-                    <span class="slot-code">GB</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field gb" data-slot="gb">
+                        <span class="slot-code">GB</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field dc-1" data-slot="dc-1">
-                    <span class="slot-code">DC</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field dc-1" data-slot="dc-1">
+                        <span class="slot-code">DC</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field dc-2" data-slot="dc-2">
-                    <span class="slot-code">DC</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field dc-2" data-slot="dc-2">
+                        <span class="slot-code">DC</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field dg" data-slot="dg">
-                    <span class="slot-code">DG</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field dg" data-slot="dg">
+                        <span class="slot-code">DG</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field dd" data-slot="dd">
-                    <span class="slot-code">DD</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field dd" data-slot="dd">
+                        <span class="slot-code">DD</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field mc-1" data-slot="mc-1">
-                    <span class="slot-code">MC</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field mc-1" data-slot="mc-1">
+                        <span class="slot-code">MC</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field mc-2" data-slot="mc-2">
-                    <span class="slot-code">MC</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field mc-2" data-slot="mc-2">
+                        <span class="slot-code">MC</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field mg" data-slot="mg">
-                    <span class="slot-code">MG</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field mg" data-slot="mg">
+                        <span class="slot-code">MG</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field md" data-slot="md">
-                    <span class="slot-code">MD</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field md" data-slot="md">
+                        <span class="slot-code">MD</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field bu-1" data-slot="bu-1">
-                    <span class="slot-code">BU</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field bu-1" data-slot="bu-1">
+                        <span class="slot-code">BU</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <button type="button" class="field bu-2" data-slot="bu-2">
-                    <span class="slot-code">BU</span>
-                    <span class="slot-player">Libre</span>
-                </button>
+                    <button type="button" class="field bu-2" data-slot="bu-2">
+                        <span class="slot-code">BU</span>
+                        <span class="slot-player">Libre</span>
+                    </button>
 
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
-                <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
+                    <div class="field"></div>
 
+                </div>
             </div>
 
             <p id="pitch-hint" class="mt-4 text-center text-sm text-slate-400">

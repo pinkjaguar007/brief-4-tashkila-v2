@@ -4,6 +4,7 @@ import { openModal, closeModal, showErrors, formatDate } from './ui.js'
 
 const matchesGrid = document.querySelector('#matches-grid')
 const matchTemplate = document.querySelector('#match-template')
+const searchInput = document.querySelector('#match-search')
 
 let activeTab = 'all'
 
@@ -15,7 +16,43 @@ function hasScore(match) {
     return typeof match.teamScore === 'number' && typeof match.opponentScore === 'number'
 }
 
+function drawStats() {
+    let wins = 0
+    let draws = 0
+    let losses = 0
+    let scored = 0
+    let conceded = 0
+    let played = 0
+
+    matches.forEach(function (match) {
+        if (!isPlayed(match)) return
+
+        played = played + 1
+
+        if (!hasScore(match)) return
+
+        scored = scored + match.teamScore
+        conceded = conceded + match.opponentScore
+
+        if (match.teamScore > match.opponentScore) wins = wins + 1
+        if (match.teamScore === match.opponentScore) draws = draws + 1
+        if (match.teamScore < match.opponentScore) losses = losses + 1
+    })
+
+    document.querySelector('#stat-wins').textContent = wins
+    document.querySelector('#stat-draws').textContent = draws
+    document.querySelector('#stat-losses').textContent = losses
+    document.querySelector('#stat-scored').textContent = scored
+    document.querySelector('#stat-conceded').textContent = conceded
+
+    document.querySelector('#tab-count-all').textContent = matches.length
+    document.querySelector('#tab-count-upcoming').textContent = matches.length - played
+    document.querySelector('#tab-count-played').textContent = played
+}
+
 function drawMatches() {
+    drawStats()
+
     const term = searchInput.value.toLowerCase()
 
     const filtered = matches.filter(function (match) {
@@ -148,8 +185,6 @@ tabs.querySelectorAll('button').forEach(function (button) {
 })
 
 // search
-const searchInput = document.querySelector('#match-search')
-
 searchInput.addEventListener('input', function () {
     drawMatches()
 })

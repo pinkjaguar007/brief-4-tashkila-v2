@@ -4,10 +4,35 @@ import { openModal, closeModal, showErrors } from './ui.js'
 
 const playersGrid = document.querySelector('#players-grid')
 const playerTemplate = document.querySelector('#player-template')
+const searchInput = document.querySelector('#player-search')
+const filterButtons = document.querySelectorAll('#position-filters button')
 
 const pageSize = 8
 let page = 1
 let positionFilter = 'all'
+
+function drawStats() {
+    const fitPlayers = players.filter(function (player) {
+        return player.status === 'fit'
+    })
+
+    let totalAge = 0
+
+    players.forEach(function (player) {
+        totalAge = totalAge + player.age
+    })
+
+    let average = '0'
+
+    if (players.length > 0) {
+        average = (totalAge / players.length).toFixed(1).replace('.', ',')
+    }
+
+    document.querySelector('#stat-total').textContent = players.length
+    document.querySelector('#stat-fit').textContent = fitPlayers.length
+    document.querySelector('#stat-injured').textContent = players.length - fitPlayers.length
+    document.querySelector('#stat-age').textContent = average + ' ans'
+}
 
 function drawPlayers() {
     const term = searchInput.value.toLowerCase()
@@ -84,19 +109,17 @@ function drawPlayers() {
     document.querySelector('#page-label').textContent = 'Page ' + page + ' / ' + pages
     document.querySelector('#prev-page').disabled = page === 1
     document.querySelector('#next-page').disabled = page === pages
+
+    drawStats()
 }
 
 // search
-const searchInput = document.querySelector('#player-search')
-
 searchInput.addEventListener('input', function () {
     page = 1
     drawPlayers()
 })
 
 // position filters
-const filterButtons = document.querySelectorAll('#position-filters button')
-
 filterButtons.forEach(function (button) {
     button.addEventListener('click', function () {
         positionFilter = button.dataset.position
@@ -218,11 +241,19 @@ playerForm.addEventListener('submit', function (event) {
             return player.id === editingId
         })
 
-        players[index].name = values.name.trim()
-        players[index].number = Number(values.number)
-        players[index].age = Number(values.age)
-        players[index].position = values.position
-        players[index].status = values.status
+        const player = players[index]
+        const positionChanged = player.position !== values.position
+
+        player.name = values.name.trim()
+        player.number = Number(values.number)
+        player.age = Number(values.age)
+        player.position = values.position
+        player.status = values.status
+
+        // a player who changes position or gets injured leaves the pitch
+        if (positionChanged || values.status === 'injured') {
+            player.slot = ''
+        }
     } else {
         players.unshift({
             id: Date.now(),

@@ -9,6 +9,7 @@
     padding: 15px;
     background-color: #070d1f;
     width: 100%;
+    min-width: 620px;
     max-width: 780px;
     min-height: 560px;
 }
@@ -59,6 +60,11 @@ button.field:hover {
 .field.has-player .slot-player {
     color: #ffffff;
     font-weight: 700;
+}
+
+.field.can-place {
+    border-color: #22c55e;
+    border-style: dashed;
 }
 
 .gb {
