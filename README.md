@@ -1,34 +1,34 @@
 # TACHKILA – Atlas FC
 
-A small web app to manage the football club **Atlas FC**: the squad, the 4-4-2 lineup and the matches of the season.
+A small web app to manage the fictional football club **Atlas FC**: the squad, the 4-4-2 lineup and the matches of the season, in three pages that share the same data.
 
-Built as an individual project for the web development training at **YouCode Safi**.
+Individual project for the web development training at **YouCode Safi**.
+
+**Live demo:** https://pinkjaguar007.github.io/brief-4-tashkila-v2/
 
 ## Pages
 
-### Effectif
+### Effectif (`index.html`)
 - Add, edit and delete a player.
 - Each player has a name, a number, a position, an age and a status (fit or injured).
-- Validation with regular expressions: name, number (1 to 99), age (18 to 39), unique number and two goalkeepers maximum.
-- Choose a captain.
-- Search, filter by position and pagination.
+- Validation with regular expressions: name (3 to 30 letters), number (1 to 99, unique), age (18 to 39), two goalkeepers maximum.
+- Choose a captain (only one at a time).
+- Search by name, filter by position and pagination (8 cards per page).
 - Statistics: total squad, fit players, injured players and average age.
 
-### Composition
+### Composition (`composition.html`)
 - 4-4-2 pitch made with a native CSS Grid (12 columns × 9 rows).
 - Click a player in the sidebar, then click a slot on the pitch to place him.
-- Click the same slot again to remove the player.
+- Click the same slot again (or click an occupied slot) to remove the player.
 - A player can only be placed on a slot that matches his position (a goalkeeper cannot play as a striker).
 - Injured players cannot be placed.
-- When a player changes position, becomes injured or is deleted, he leaves the pitch.
+- When a player changes position, becomes injured or is deleted, he leaves the pitch automatically.
 - The lineup is saved in `localStorage`.
 
-### Matchs
-- Add, edit and delete a match.
-- A match has an opponent, a date, a time, a venue and a home/away location.
-- Tabs to show all matches, upcoming matches or played matches.
-- Search by opponent.
-- Enter or edit the score of a played match. The result is shown in green, grey or red.
+### Matchs (`matchs.html`)
+- Add, edit and delete a match (opponent, date, time, venue, home/away).
+- Tabs for all matches, upcoming matches or played matches, plus search by opponent.
+- Enter or edit the score of a played match. The result is shown in green (win), grey (draw) or red (loss).
 - Season statistics: wins, draws, losses, goals scored and goals conceded.
 
 ## Tech stack
@@ -40,13 +40,12 @@ Built as an individual project for the web development training at **YouCode Saf
 | CSS Grid (native, `style.css`) | The pitch and its 11 slots |
 | Vanilla JavaScript (ES modules) | DOM manipulation, events, validation and state |
 | localStorage | Saving the squad and the matches |
-| Git / GitHub | Version control |
-| Vercel | Hosting |
+| GitHub Pages | Hosting |
 
 ## Project structure
 
 ```
-brief-4/
+brief-4-tashkila-v2/
 ├── index.html          # Effectif page
 ├── composition.html    # Pitch page
 ├── matchs.html         # Matches page
@@ -59,7 +58,7 @@ brief-4/
 │   ├── composition.js  # Composition page
 │   └── matches.js      # Matchs page
 ├── img/
-│   └── logo.png.png
+│   └── logo.png
 └── README.md
 ```
 
@@ -92,39 +91,26 @@ The matches are saved with the key `matchesdata`.
 | `captain` | `true` for the captain |
 | `slot` | Pitch slot (`gb`, `dc-1`, `mc-2`…) or an empty string |
 
+The app starts with 14 sample players and 6 sample matches the first time it runs; after that everything is read from `localStorage`.
+
 ## How to use
 
-1. Open `index.html`.
-2. Add players from the **+ Ajoute un joueur** button.
-3. Go to **Composition**, click a player and then a slot on the pitch.
-4. Go to **Matchs** to add the calendar and enter the scores.
+1. Open `index.html` (Effectif) and add players with **+ Ajoute un joueur**.
+2. Go to **Composition**, click a player in the sidebar, then click a slot on the pitch.
+3. Go to **Matchs** to manage the calendar and enter the scores.
 
-## Getting started
+## Run locally
 
-No build step is needed. Tailwind CSS is loaded from a CDN, so an internet connection is required.
+The project uses ES modules, so it has to be served over HTTP (opening the HTML file directly will not work). No build step is needed, and Tailwind CSS is loaded from a CDN, so an internet connection is required.
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/<your-username>/<your-repo>.git
-
-# 2. Go into the project folder
-cd <your-repo>
-
-# 3. Open index.html in your browser
-#    or use the "Live Server" extension in VS Code
+git clone https://github.com/pinkjaguar007/brief-4-tashkila-v2.git
+cd brief-4-tashkila-v2
+npx serve .
+# or open the folder in VS Code and use the Live Server extension
 ```
-
-## Deployment
-
-The project is a static site hosted on **Vercel**:
-
-1. Push the project to GitHub.
-2. On [vercel.com](https://vercel.com), click **Add New → Project** and import the repository.
-3. Keep the default settings (no framework, no build command) and click **Deploy**.
-
-Every `git push` to the main branch redeploys the site automatically.
 
 ## Author
 
-**[younes wardi]** – YouCode Safi
+Younes Wardi – YouCode Safi
 GitHub: [@pinkjaguar007](https://github.com/pinkjaguar007)

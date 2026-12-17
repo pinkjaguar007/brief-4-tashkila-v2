@@ -16,7 +16,7 @@
     <header class="bg-slate-800 font-bold">
         <div class="flex min-h-16 flex-wrap items-center justify-between gap-4 px-5 py-2">
             <a href="index.html" class="flex items-center gap-2">
-                <img src="img/logo.png.png" width="40" height="40" alt="">
+                <img src="img/logo.png" width="40" height="40" alt="Logo Tachkila">
                 <div>
                     <h1 class="text-[30px] leading-none">TACHKILA</h1>
                     <p class="text-xs text-slate-400">ATLAS FC</p>
@@ -100,7 +100,8 @@
     </main>
 
     <!-- add / edit match -->
-    <div id="match-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div id="match-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4"
+        role="dialog" aria-modal="true" aria-labelledby="match-modal-title">
         <form id="match-form" novalidate class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-700 p-6">
 
             <div class="flex items-center justify-between gap-3">
@@ -163,7 +164,8 @@
     </div>
 
     <!-- score -->
-    <div id="score-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div id="score-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4"
+        role="dialog" aria-modal="true" aria-labelledby="score-modal-title">
         <form id="score-form" novalidate class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-700 p-6">
 
             <div class="flex items-center justify-between gap-3">

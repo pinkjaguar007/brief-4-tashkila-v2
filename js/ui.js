@@ -10,6 +10,24 @@ export function closeModal(modal) {
     modal.classList.remove('flex')
 }
 
+// close modals with Escape or a click on the backdrop
+document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return
+
+    document.querySelectorAll('.fixed.inset-0.z-50.flex').forEach(function (modal) {
+        closeModal(modal)
+    })
+})
+
+document.addEventListener('click', function (event) {
+    const target = event.target
+
+    if (target.classList && target.classList.contains('fixed') &&
+        target.classList.contains('inset-0') && target.classList.contains('z-50')) {
+        closeModal(target)
+    }
+})
+
 // clear the old errors and show the new ones
 export function showErrors(errors) {
     document.querySelectorAll('.form-error').forEach(function (element) {
