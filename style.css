@@ -1,147 +1,170 @@
 .field-grid {
-
     display: grid;
-
     grid-template-columns: repeat(12, 1fr);
     grid-template-rows: repeat(9, 1fr);
-    gap: 8px;
-    height: 100%;
+    gap: 5px;
+    align-items: center;
     border: 2px solid #334155;
     border-radius: 12px;
     padding: 15px;
     background-color: #070d1f;
-
+    width: 100%;
+    min-width: 620px;
+    max-width: 780px;
+    min-height: 560px;
 }
 
 .field {
-    background-color: #1d293d;
-    border-radius: 8px;
-}
-
-.father {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 1px;
+    background-color: #1d293d;
+    height: 100%;
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+button.field {
+    color: #e2e8f0;
+    font: inherit;
+    cursor: pointer;
+}
+
+button.field:hover {
+    outline: 2px solid #475569;
+}
+
+.slot-code {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.slot-player {
+    max-width: 100%;
+    padding: 0 4px;
+    font-size: 11px;
+    color: #94a3b8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.field.has-player {
+    border-style: solid;
+    background-color: #0f172a;
+}
+
+.field.has-player .slot-player {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.field.can-place {
+    border-color: #22c55e;
+    border-style: dashed;
 }
 
 .gb {
     grid-column: 1/3;
     grid-row: 4/7;
-    border: solid 1px;
-    border-color: darkorange;
     background-color: #0f172a;
-    width: 100%;
-    height: 100%;
+    border: 1px solid darkorange;
+}
+
+.gb .slot-code {
+    color: #fbbf24;
+}
+
+.dc-1,
+.dc-2,
+.dg,
+.dd {
+    background-color: #0f1e3f;
+    border: 1px dotted #1d407d;
 }
 
 .dc-1 {
-
     grid-column: 3/5;
     grid-row: 4;
-    background-color: #0f1e3f;
-    border: dotted;
-    border-color: #1d407d;
-    width: 100%;
-    height: 100%;
-
 }
 
 .dc-2 {
     grid-column: 3/5;
     grid-row: 6;
-    background-color: #0f1e3f;
-    border: dotted;
-    border-color: #1d407d;
-    width: 100%;
-    height: 100%;
 }
 
 .dg {
     grid-column: 4/6;
     grid-row: 2;
-    background-color: #0f1e3f;
-    border: dotted;
-    border-color: #1d407d;
-    width: 100%;
-    height: 100%;
 }
 
 .dd {
-
     grid-column: 4/6;
     grid-row: 8;
-    background-color: #0f1e3f;
-    border: dotted;
-    border-color: #1d407d;
-    width: 100%;
-    height: 100%;
-
 }
 
+.mc-1,
+.mc-2,
+.mg,
 .md {
-
-    grid-column: 8/10;
-    grid-row: 8;
     background-color: #0b2828;
-    border: dotted;
-    border-color: #125a39;
-    width: 100%;
-    height: 100%;
-}
-
-.mg {
-
-    grid-column: 8/10;
-    grid-row: 2;
-    background-color: #0b2828;
-    border: dotted;
-    border-color: #125a39;
-    width: 100%;
-    height: 100%;
-}
-
-.bu-1 {
-
-    grid-column: 11/13;
-    grid-row: 3;
-    background-color: #2a1524;
-    border: dotted;
-    border-color: #912d34;
-    width: 100%;
-    height: 100%;
-}
-
-.bu-2 {
-
-    grid-column: 11/13;
-    grid-row: 7;
-    background-color: #2a1524;
-    border: dotted;
-    border-color: #912d34;
-    width: 100%;
-    height: 100%;
+    border: 1px dotted #125a39;
 }
 
 .mc-1 {
-
     grid-column: 7/9;
     grid-row: 4;
-    background-color: #0b2828;
-    border: dotted;
-    border-color: #125a39;
-    width: 100%;
-    height: 100%;
-
 }
 
 .mc-2 {
     grid-column: 7/9;
     grid-row: 6;
-    background-color: #0b2828;
-    border: dotted;
-    border-color: #125a39;
-    width: 100%;
-    height: 100%;
+}
 
+.mg {
+    grid-column: 8/10;
+    grid-row: 2;
+}
 
+.md {
+    grid-column: 8/10;
+    grid-row: 8;
+}
+
+.bu-1,
+.bu-2 {
+    background-color: #2a1524;
+    border: 1px dotted #912d34;
+}
+
+.bu-1 {
+    grid-column: 11/13;
+    grid-row: 3;
+}
+
+.bu-2 {
+    grid-column: 11/13;
+    grid-row: 8;
+}
+
+.dc-1 .slot-code,
+.dc-2 .slot-code,
+.dg .slot-code,
+.dd .slot-code {
+    color: #60a5fa;
+}
+
+.mc-1 .slot-code,
+.mc-2 .slot-code,
+.mg .slot-code,
+.md .slot-code {
+    color: #4ade80;
+}
+
+.bu-1 .slot-code,
+.bu-2 .slot-code {
+    color: #f87171;
 }

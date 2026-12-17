@@ -1,122 +1,130 @@
-# brief-4
-# ⚽ Tachkila v2 – Atlas FC
+# TACHKILA – Atlas FC
 
-Tachkila is a web app for the amateur club **Atlas FC**. The first version let the coach build lineups in a 4-4-2. Version 2 adds **squad management** and **match tracking**, in three pages that share the same data.
+A small web app to manage the football club **Atlas FC**: the squad, the 4-4-2 lineup and the matches of the season.
 
-**🔗 Live demo:** [brief-4-psi.vercel.app](https://brief-4-psi.vercel.app)  
-**📦 Repository:** [github.com/pinkjaguar007/brief-4](https://github.com/pinkjaguar007/brief-4)
-
----
+Built as an individual project for the web development training at **YouCode Safi**.
 
 ## Pages
 
-| Page | File | Live link |
-|------|------|-----------|
-| Players (squad) | `players.html` | [Open](https://brief-4-psi.vercel.app/players.html) |
-| Composition (lineup) | `composition.html` | [Open](https://brief-4-psi.vercel.app/composition.html) |
-| Matches | `matches.html` | [Open](https://brief-4-psi.vercel.app/matches.html) |
-
-All pages are linked from the header, and the active page is highlighted.
-
-## Features
-
-### Players
-- Player cards with number, name, position, age and status (**Fit** / **Injured**), with a left border in the color of the position.
-- Add, edit and delete a player from a modal (deletion asks for confirmation).
-- Real-time form validation with regexes and an error message under each field.
-- Captain button on each card: only one captain at a time, and the card border changes color.
-- Search by name combined with a position filter.
-- Pagination of 8 cards per page, kept correct after every search, filter, add or delete.
-
-### Matches
-- Add, edit and delete a match (opponent, date, time, venue, home / away) with regex validation.
-- Tabs **All / Upcoming / Played**, combined with an opponent search.
-- When the match time has passed (`Date.now()`), an **Enter score** button opens a modal.
-- The score is shown in **green** (win), **red** (loss) or **gray** (draw).
+### Effectif
+- Add, edit and delete a player.
+- Each player has a name, a number, a position, an age and a status (fit or injured).
+- Validation with regular expressions: name, number (1 to 99), age (18 to 39), unique number and two goalkeepers maximum.
+- Choose a captain.
+- Search, filter by position and pagination.
+- Statistics: total squad, fit players, injured players and average age.
 
 ### Composition
-- Place players on the pitch (CSS Grid, 4-4-2), as in v1.
-- An injured player cannot be placed, and a position only accepts a player of its own position.
-- A player who changes position, becomes injured or is deleted leaves the pitch automatically.
+- 4-4-2 pitch made with a native CSS Grid (12 columns × 9 rows).
+- Click a player in the sidebar, then click a slot on the pitch to place him.
+- Click the same slot again to remove the player.
+- A player can only be placed on a slot that matches his position (a goalkeeper cannot play as a striker).
+- Injured players cannot be placed.
+- When a player changes position, becomes injured or is deleted, he leaves the pitch.
+- The lineup is saved in `localStorage`.
 
-## Business rules
-
-| Rule | Constraint |
-|------|-----------|
-| Name | 3 to 30 letters |
-| Jersey number | Unique, from 1 to 99 |
-| Age | Between 18 and 39 |
-| Goalkeepers | 2 at most in the squad |
-| Captain | One only |
-| Injured player | Cannot be placed on the pitch |
+### Matchs
+- Add, edit and delete a match.
+- A match has an opponent, a date, a time, a venue and a home/away location.
+- Tabs to show all matches, upcoming matches or played matches.
+- Search by opponent.
+- Enter or edit the score of a played match. The result is shown in green, grey or red.
+- Season statistics: wins, draws, losses, goals scored and goals conceded.
 
 ## Tech stack
 
-- **HTML5** with semantic tags
-- **Tailwind CSS** for styling
-- **JavaScript ES6+** in modules (`<script type="module">`): arrow functions, template literals, destructuring, spread, `map`, `filter`, `find`, `some`, `slice`
-- **localStorage** to persist data and share it between the three pages
-- **Vercel** for deployment
+| Technology | Usage |
+|---|---|
+| HTML5 | Page structure, modals and `<template>` elements |
+| Tailwind CSS v4 (CDN) | Layout and styling |
+| CSS Grid (native, `style.css`) | The pitch and its 11 slots |
+| Vanilla JavaScript (ES modules) | DOM manipulation, events, validation and state |
+| localStorage | Saving the squad and the matches |
+| Git / GitHub | Version control |
+| Vercel | Hosting |
 
-## Code organization
-
-The code is split into ES6 modules, with data and validation kept separate from the interface:
+## Project structure
 
 ```
 brief-4/
-├── players.html
-├── composition.html
-├── matches.html
+├── index.html          # Effectif page
+├── composition.html    # Pitch page
+├── matchs.html         # Matches page
+├── style.css           # Pitch grid and slot styles
+├── js/
+│   ├── data.js         # Positions, statuses, seed data and localStorage
+│   ├── validation.js   # Form validation
+│   ├── ui.js           # Modal and error helpers
+│   ├── players.js      # Effectif page
+│   ├── composition.js  # Composition page
+│   └── matches.js      # Matchs page
 ├── img/
-└── js/
-    ├── data.js          # data layer: localStorage read / write, shared state
-    ├── validation.js    # regexes and validation rules
-    ├── ui.js            # DOM rendering (createElement + textContent), modals
-    ├── players.js       # entry file – Players page
-    ├── composition.js   # entry file – Composition page
-    └── matches.js       # entry file – Matches page
+│   └── logo.png.png
+└── README.md
 ```
 
-Safety and quality choices:
-- Elements are built with `createElement` and `textContent`, never `innerHTML` with user input.
-- Event delegation on the lists (cards, matches).
-- Modals close with ×, Cancel, Escape, or a click on the backdrop.
+## Data model
+
+The squad is saved in `localStorage` with the key `playersdata`.
+The matches are saved with the key `matchesdata`.
+
+```json
+{
+  "id": 1761570000000,
+  "name": "Ayoub Mansouri",
+  "number": 7,
+  "position": "milieu",
+  "age": 24,
+  "status": "fit",
+  "captain": false,
+  "slot": "mc-1"
+}
+```
+
+| Field | Description |
+|---|---|
+| `id` | Unique identifier generated with `Date.now()` |
+| `name` | Full name |
+| `number` | Shirt number (1 to 99, unique) |
+| `position` | `gardien`, `defenseur`, `milieu` or `attaquant` |
+| `age` | Age between 18 and 39 |
+| `status` | `fit` or `injured` |
+| `captain` | `true` for the captain |
+| `slot` | Pitch slot (`gb`, `dc-1`, `mc-2`…) or an empty string |
+
+## How to use
+
+1. Open `index.html`.
+2. Add players from the **+ Ajoute un joueur** button.
+3. Go to **Composition**, click a player and then a slot on the pitch.
+4. Go to **Matchs** to add the calendar and enter the scores.
 
 ## Getting started
 
+No build step is needed. Tailwind CSS is loaded from a CDN, so an internet connection is required.
+
 ```bash
-git clone https://github.com/pinkjaguar007/brief-4.git
-cd brief-4
+# 1. Clone the repository
+git clone https://github.com/<your-username>/<your-repo>.git
+
+# 2. Go into the project folder
+cd <your-repo>
+
+# 3. Open index.html in your browser
+#    or use the "Live Server" extension in VS Code
 ```
 
-Because the project uses ES modules, it must be served over HTTP. Open the folder in VS Code and launch it with the **Live Server** extension (opening the HTML file directly will not work).
+## Deployment
 
-## Responsive design
+The project is a static site hosted on **Vercel**:
 
-| Device | Width |
-|--------|-------|
-| Large desktop | 1280px and up |
-| Small desktop | 1024px – 1279px |
-| Tablet | 768px – 1023px |
-| Mobile | up to 767px |
+1. Push the project to GitHub.
+2. On [vercel.com](https://vercel.com), click **Add New → Project** and import the repository.
+3. Keep the default settings (no framework, no build command) and click **Deploy**.
 
-## Accessibility
-
-- Labels on every form field and clear error messages under each field
-- Keyboard navigation (including closing modals with Escape)
-- Sufficient color contrast
-- Active page indicated in the navigation
-
-## Git workflow
-
-- One **feature branch** per feature (`feature/*`) and one **Pull Request** per feature
-- Regular commits with clear messages
-- Pull Requests reviewed by a classmate
-
-## Project context
-
-Individual project (Brief 4) completed at **YouCode** over 8 days, from 28/10/2026 to 06/11/2026.
+Every `git push` to the main branch redeploys the site automatically.
 
 ## Author
 
-**pinkjaguar007** – [GitHub](https://github.com/pinkjaguar007)
+**[younes wardi]** – YouCode Safi
+GitHub: [@pinkjaguar007](https://github.com/pinkjaguar007)
