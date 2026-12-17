@@ -6,6 +6,8 @@ Individual project for the web development training at **YouCode Safi**.
 
 **Live demo:** https://pinkjaguar007.github.io/brief-4-tashkila-v2/
 
+![Tachkila composition page with a full 4-4-2 lineup](screenshot.png)
+
 ## Pages
 
 ### Effectif (`index.html`)
