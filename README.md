@@ -2,7 +2,7 @@
 
 A small web app to manage the fictional football club **Atlas FC**: the squad, the 4-4-2 lineup and the matches of the season, in three pages that share the same data.
 
-Individual project for the web development training at **YouCode Safi**.
+Individual web development project.
 
 **Live demo:** https://pinkjaguar007.github.io/brief-4-tashkila-v2/
 
@@ -114,5 +114,5 @@ npx serve .
 
 ## Author
 
-Younes Wardi – YouCode Safi
+Younes Wardi
 GitHub: [@pinkjaguar007](https://github.com/pinkjaguar007)
